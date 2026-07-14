@@ -1,0 +1,9 @@
+[project]
+name = "limitlab-trade-credit"
+version = "1.0.0"
+description = "Interactive explainable trade-credit decision and portfolio stress simulator"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
