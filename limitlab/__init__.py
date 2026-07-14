@@ -1,4 +1,4 @@
-"""LimitLab trade-credit decision support package."""
+"""LimitLab trade credit review package."""
 
 from .decision import CreditDecision, make_credit_decision
 from .finance import StressScenario, compute_ratios, stress_history

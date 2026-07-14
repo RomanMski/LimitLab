@@ -53,7 +53,7 @@ def test_limit_bridge_reconciles_to_recommendation():
 def test_prediction_distribution_uses_the_full_holdout_sample():
     model = train_challenger_model()
     figure = prediction_distribution(model.test_predictions)
-    assert {trace.name for trace in figure.data} == {"Default", "No default"}
+    assert {trace.name for trace in figure.data} == {"Default", "Did not default"}
     assert sum(len(trace.x) for trace in figure.data) == int(model.metrics["test_rows"])
 
 

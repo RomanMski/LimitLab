@@ -38,5 +38,6 @@ def test_analyst_override_is_recorded_in_committee_memo():
         analyst_rationale="Customer concentration requires additional caution.",
     )
     assert "Analyst override recorded" in memo
-    assert "Final analyst view: REDUCE at €0.80m" in memo
+    assert "final analyst view is REDUCE at €0.80m" in memo
     assert "Customer concentration requires additional caution" in memo
+    assert "\n- " not in memo

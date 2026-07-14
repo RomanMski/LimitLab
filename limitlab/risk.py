@@ -55,7 +55,7 @@ class ScorecardResult:
 
 
 def rating_from_pd(pd_value: float) -> str:
-    """Map a one-year PD to a compact demonstration rating scale."""
+    """Map a one year PD to the demonstration rating scale."""
 
     if pd_value < 0.005:
         return "A"

@@ -56,7 +56,7 @@ class ChallengerModel:
 
 
 def generate_synthetic_training_data(n: int = 8_000, seed: int = 20260714) -> pd.DataFrame:
-    """Generate plausible ratio relationships and stochastic one-year defaults."""
+    """Generate plausible ratio relationships and stochastic annual defaults."""
 
     rng = np.random.default_rng(seed)
     health = rng.normal(0.0, 1.0, n)
@@ -117,7 +117,7 @@ def generate_synthetic_training_data(n: int = 8_000, seed: int = 20260714) -> pd
 
 
 def train_challenger_model(seed: int = 20260714) -> ChallengerModel:
-    """Train and validate a scaled logistic-regression challenger model."""
+    """Train and validate a scaled logistic regression model."""
 
     data = generate_synthetic_training_data(seed=seed)
     train, test = train_test_split(data, test_size=0.25, random_state=seed, stratify=data["default"])
@@ -145,14 +145,14 @@ def train_challenger_model(seed: int = 20260714) -> ChallengerModel:
 
 
 def predict_pd(model: ChallengerModel, feature_row: dict[str, float]) -> float:
-    """Return the model's one-year probability of default."""
+    """Return the model probability of default within one year."""
 
     frame = pd.DataFrame([{feature: feature_row[feature] for feature in FEATURE_NAMES}])
     return float(model.pipeline.predict_proba(frame)[0, 1])
 
 
 def feature_contributions(model: ChallengerModel, feature_row: dict[str, float]) -> pd.DataFrame:
-    """Calculate standardized log-odds contributions for one observation."""
+    """Calculate standardized log odds contributions for one observation."""
 
     frame = pd.DataFrame([{feature: feature_row[feature] for feature in FEATURE_NAMES}])
     scaled = model.pipeline.named_steps["scale"].transform(frame)[0]

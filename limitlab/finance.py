@@ -10,7 +10,7 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class StressScenario:
-    """A one-year downside scenario applied to the latest financial period."""
+    """A downside scenario applied to the latest financial year."""
 
     revenue_change_pct: float = 0.0
     margin_change_pp: float = 0.0
@@ -70,7 +70,7 @@ def compute_ratios(history: pd.DataFrame) -> dict[str, float]:
 
 
 def stress_latest_period(latest: pd.Series, scenario: StressScenario) -> pd.Series:
-    """Create a simplified stressed pro-forma period from the latest statement."""
+    """Create a simplified stressed period from the latest statement."""
 
     stressed = latest.copy().astype(float)
     revenue_multiplier = max(0.25, 1.0 + scenario.revenue_change_pct / 100.0)
@@ -125,7 +125,7 @@ def stress_latest_period(latest: pd.Series, scenario: StressScenario) -> pd.Seri
 
 
 def stress_history(history: pd.DataFrame, scenario: StressScenario) -> pd.DataFrame:
-    """Replace the latest period in a history with a stressed pro-forma period."""
+    """Replace the latest period in a history with a stressed period."""
 
     stressed_history = history.sort_values("year").copy().reset_index(drop=True)
     stressed_latest = stress_latest_period(stressed_history.iloc[-1], scenario)

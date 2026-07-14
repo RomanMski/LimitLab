@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="840" viewBox="0 0 1400 840" role="img" aria-labelledby="title desc">
-  <title id="title">LimitLab buyer review interface preview</title>
+  <title id="title">LimitLab trade credit review preview</title>
   <desc id="desc">Trade credit case review for Nordlicht Retail Imports showing a referral decision, credit metrics, financial development and the insured limit bridge.</desc>
   <rect width="1400" height="840" fill="#0A0F15"/>
   <rect x="42" y="34" width="14" height="14" rx="2" fill="#FF8A34" transform="rotate(45 49 41)"/>
   <rect x="62" y="34" width="14" height="14" rx="2" fill="#70A5FF" transform="rotate(45 69 41)"/>
-  <text x="90" y="48" fill="#AAB5C0" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2.2">LIMITLAB / TRADE CREDIT</text>
-  <text x="42" y="104" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="42" font-weight="700">Buyer risk and limit review</text>
-  <text x="42" y="134" fill="#93A0AE" font-family="Arial, sans-serif" font-size="16">Financial evidence, policy score, statistical challenge and portfolio fit in one auditable case file</text>
+  <text x="90" y="48" fill="#AAB5C0" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2.2">LIMITLAB</text>
+  <text x="42" y="104" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="42" font-weight="700">Trade credit review</text>
+  <text x="42" y="134" fill="#93A0AE" font-family="Arial, sans-serif" font-size="16">Pick a buyer, set the requested cover and see what the accounts support</text>
   <line x1="42" y1="158" x2="1358" y2="158" stroke="#26313C"/>
 
   <g font-family="Arial, sans-serif" font-size="14" font-weight="700">
-    <text x="42" y="194" fill="#F4F1EA">Buyer Review</text>
-    <text x="168" y="194" fill="#778491">Downside</text>
+    <text x="42" y="194" fill="#F4F1EA">Review</text>
+    <text x="168" y="194" fill="#778491">Stress</text>
     <text x="262" y="194" fill="#778491">Portfolio</text>
-    <text x="354" y="194" fill="#778491">Model Review</text>
-    <text x="474" y="194" fill="#778491">Guide</text>
-    <rect x="42" y="205" width="91" height="3" rx="1.5" fill="#FF8A34"/>
+    <text x="354" y="194" fill="#778491">Model</text>
+    <text x="474" y="194" fill="#778491">About</text>
+    <rect x="42" y="205" width="48" height="3" rx="1.5" fill="#FF8A34"/>
   </g>
 
   <rect x="42" y="228" width="1316" height="72" rx="10" fill="#111922" stroke="#26313C"/>
   <text x="62" y="258" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="19" font-weight="700">Nordlicht Retail Imports GmbH</text>
   <text x="62" y="282" fill="#93A0AE" font-family="Arial, sans-serif" font-size="13">Fast sales growth is being absorbed by receivables and inventory while operating cash flow weakens</text>
-  <text x="1160" y="264" fill="#CBD2D9" font-family="monospace" font-size="12">GERMANY · RETAIL · 60D</text>
+  <text x="1135" y="264" fill="#CBD2D9" font-family="monospace" font-size="12">GERMANY | RETAIL | 75 DAY TERMS</text>
 
   <rect x="42" y="318" width="1316" height="88" rx="10" fill="#111922" stroke="#26313C"/>
   <rect x="42" y="318" width="5" height="88" rx="2.5" fill="#FF8A34"/>
   <text x="66" y="370" fill="#FF8A34" font-family="monospace" font-size="25" font-weight="700" letter-spacing="1">REFER</text>
-  <text x="260" y="353" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="17" font-weight="700">Recommend €0.70m of the €1.50m request</text>
-  <text x="260" y="380" fill="#B8C1CA" font-family="Arial, sans-serif" font-size="14">Committee PD 12.05% · rating CCC · expected loss €51k · manual review required</text>
+  <text x="260" y="353" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="17" font-weight="700">Suggested cover €0.70m from a €1.50m request</text>
+  <text x="260" y="380" fill="#B8C1CA" font-family="Arial, sans-serif" font-size="14">Blended PD 12.05%, rating CCC, expected loss €51k, manual review required</text>
 
   <g font-family="Arial, sans-serif">
     <g transform="translate(42 424)">
@@ -46,11 +46,11 @@
       <rect width="246" height="94" rx="9" fill="#111922" stroke="#26313C"/><rect width="246" height="2" fill="#70A5FF"/>
       <text x="16" y="28" fill="#93A0AE" font-size="11" font-weight="700" letter-spacing="1">MODEL PD</text>
       <text x="16" y="61" fill="#F4F1EA" font-family="monospace" font-size="24" font-weight="700">5.83%</text>
-      <text x="16" y="82" fill="#778491" font-size="11">Logistic challenger</text>
+      <text x="16" y="82" fill="#778491" font-size="11">Logistic model</text>
     </g>
     <g transform="translate(840 424)">
       <rect width="246" height="94" rx="9" fill="#111922" stroke="#26313C"/><rect width="246" height="2" fill="#70A5FF"/>
-      <text x="16" y="28" fill="#93A0AE" font-size="11" font-weight="700" letter-spacing="1">RECOMMENDED LIMIT</text>
+      <text x="16" y="28" fill="#93A0AE" font-size="11" font-weight="700" letter-spacing="1">SUGGESTED COVER</text>
       <text x="16" y="61" fill="#F4F1EA" font-family="monospace" font-size="24" font-weight="700">€0.70m</text>
       <text x="16" y="82" fill="#778491" font-size="11">Requested €1.50m</text>
     </g>
@@ -65,7 +65,7 @@
   <g transform="translate(42 538)">
     <rect width="648" height="246" rx="10" fill="#111922" stroke="#26313C"/>
     <text x="20" y="30" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="17" font-weight="700">Financial development</text>
-    <text x="20" y="51" fill="#93A0AE" font-family="Arial, sans-serif" font-size="11">Annual values · €m · revenue growth versus cash conversion</text>
+    <text x="20" y="51" fill="#93A0AE" font-family="Arial, sans-serif" font-size="11">Annual values in €m showing revenue, EBITDA and operating cash flow</text>
     <line x1="54" y1="202" x2="620" y2="202" stroke="#3A4652"/>
     <line x1="54" y1="154" x2="620" y2="154" stroke="#26313C"/>
     <line x1="54" y1="106" x2="620" y2="106" stroke="#26313C"/>
@@ -88,8 +88,8 @@
 
   <g transform="translate(710 538)">
     <rect width="648" height="246" rx="10" fill="#111922" stroke="#26313C"/>
-    <text x="20" y="30" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="17" font-weight="700">Insured limit bridge</text>
-    <text x="20" y="51" fill="#93A0AE" font-family="Arial, sans-serif" font-size="11">Exact reconciliation from binding financial capacity to recommendation</text>
+    <text x="20" y="30" fill="#F4F1EA" font-family="Arial, sans-serif" font-size="17" font-weight="700">How the limit was cut</text>
+    <text x="20" y="51" fill="#93A0AE" font-family="Arial, sans-serif" font-size="11">From the first capacity figure to the rounded suggested limit</text>
     <line x1="48" y1="202" x2="620" y2="202" stroke="#3A4652"/>
     <line x1="48" y1="154" x2="620" y2="154" stroke="#26313C"/>
     <line x1="48" y1="106" x2="620" y2="106" stroke="#26313C"/>
@@ -114,5 +114,5 @@
     </g>
   </g>
 
-  <text x="42" y="819" fill="#687582" font-family="monospace" font-size="10" letter-spacing="1.2">FICTIONAL DATA · DECISION SUPPORT · HUMAN REVIEW REQUIRED</text>
+  <text x="42" y="819" fill="#687582" font-family="monospace" font-size="10" letter-spacing="1.2">Fictional data. Demo only. Analyst review still required.</text>
 </svg>

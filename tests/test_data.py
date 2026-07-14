@@ -27,5 +27,5 @@ def test_upload_rejects_unbalanced_statement():
 
 def test_upload_rejects_missing_column():
     frame = upload_template().drop(columns=["cash"])
-    with pytest.raises(ValueError, match="Missing required columns"):
+    with pytest.raises(ValueError, match="These columns are missing"):
         validate_financial_upload(frame)

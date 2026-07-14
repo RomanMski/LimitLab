@@ -76,7 +76,7 @@ def financial_overview(history: pd.DataFrame) -> go.Figure:
     fig.update_layout(barmode="group")
     fig.update_yaxes(title_text="€m", row=1, col=1, rangemode="tozero")
     fig.update_yaxes(title_text="€m", row=1, col=2, zeroline=True, zerolinewidth=1.5)
-    return _layout(fig, "Financial development", "Annual reported values · €m · synthetic case data", 390)
+    return _layout(fig, "Financial development", "Annual values in €m using fictional case data", 390)
 
 
 def cash_conversion_index(history: pd.DataFrame) -> go.Figure:
@@ -109,7 +109,7 @@ def cash_conversion_index(history: pd.DataFrame) -> go.Figure:
     return _layout(
         fig,
         "Growth and cash conversion",
-        "First reported year = 100 · faster receivables or inventory growth can absorb cash",
+        "The first year equals 100. Receivables and inventory growing faster than sales can absorb cash",
         410,
     )
 
@@ -134,7 +134,7 @@ def limit_bridge(decision) -> go.Figure:
         bases.append(min(previous, current))
         colors.append(BLUE if delta >= 0 else ORANGE)
         text.append(f"{delta:+.2f}")
-        custom.append(f"Change {delta:+.2f}m · level €{current:.2f}m")
+        custom.append(f"Change {delta:+.2f}m. New level €{current:.2f}m")
     bases.append(0.0)
     colors.append("#647280")
     text.append(f"€{recommended:.2f}m")
@@ -167,8 +167,8 @@ def limit_bridge(decision) -> go.Figure:
     fig.update_yaxes(title="Insured limit (€m)", rangemode="tozero")
     return _layout(
         fig,
-        "Insured limit bridge",
-        "Each adjustment reconciles exactly from binding financial capacity to the rounded recommendation",
+        "How the limit was cut",
+        "The bridge starts with financial capacity and ends at the rounded suggested limit",
         410,
     )
 
@@ -182,11 +182,11 @@ def scorecard_deductions(components: pd.DataFrame) -> go.Figure:
             orientation="h",
             marker=dict(color=ORANGE, line=dict(color=ORANGE_LIGHT, width=0.6)),
             customdata=np.c_[plot["points"], plot["max_points"]],
-            hovertemplate="%{y}<br>Deduction: %{x:.1f} pts<br>Earned: %{customdata[0]:.1f}/%{customdata[1]:.1f}<extra></extra>",
+            hovertemplate="%{y}<br>Deduction %{x:.1f} points<br>Earned %{customdata[0]:.1f} of %{customdata[1]:.1f}<extra></extra>",
         )
     )
     fig.update_xaxes(title="Points deducted", rangemode="tozero")
-    return _layout(fig, "Expert scorecard deductions", "Larger bars identify the main weaknesses · total score remains fully auditable", 430)
+    return _layout(fig, "Where the score lost points", "Larger bars show the main weaknesses in the fixed scorecard", 430)
 
 
 def contribution_chart(contributions: pd.DataFrame, top_n: int = 8) -> go.Figure:
@@ -199,18 +199,18 @@ def contribution_chart(contributions: pd.DataFrame, top_n: int = 8) -> go.Figure
             orientation="h",
             marker=dict(color=colors),
             customdata=np.c_[plot["raw_value"], plot["effect"]],
-            hovertemplate="%{y}<br>Log-odds contribution: %{x:+.2f}<br>Raw value: %{customdata[0]:.3f}<br>%{customdata[1]}<extra></extra>",
+            hovertemplate="%{y}<br>Log odds contribution %{x:+.2f}<br>Raw value %{customdata[0]:.3f}<br>%{customdata[1]}<extra></extra>",
         )
     )
     fig.add_vline(x=0, line_color=MUTED, line_width=1)
-    fig.update_xaxes(title="Contribution to default log-odds")
-    return _layout(fig, "Statistical challenger drivers", "Orange raises estimated risk · blue lowers it · standardized logistic contributions", 430)
+    fig.update_xaxes(title="Contribution to default log odds")
+    return _layout(fig, "What moved the model", "Orange raises the estimate and blue lowers it. Values are standardized log odds contributions", 430)
 
 
 def pd_comparison(expert_pd: float, model_pd: float, committee_pd: float) -> go.Figure:
     frame = pd.DataFrame(
         {
-            "view": ["Expert scorecard", "Statistical challenger", "Committee blend"],
+            "view": ["Scorecard", "Logistic model", "Blended estimate"],
             "pd": [expert_pd, model_pd, committee_pd],
             "color": [GOLD, BLUE, ORANGE],
         }
@@ -224,11 +224,11 @@ def pd_comparison(expert_pd: float, model_pd: float, committee_pd: float) -> go.
             text=[f"{value:.2%}" for value in frame["pd"]],
             textposition="outside",
             cliponaxis=False,
-            hovertemplate="%{y}: %{x:.2%}<extra></extra>",
+            hovertemplate="%{y}<br>%{x:.2%}<extra></extra>",
         )
     )
-    fig.update_xaxes(title="One-year probability of default", tickformat=".0%", range=[0, max(frame["pd"].max() * 1.35, 0.03)])
-    return _layout(fig, "Independent risk views", "The decision retains both estimates and exposes disagreement", 310)
+    fig.update_xaxes(title="Probability of default within one year", tickformat=".0%", range=[0, max(frame["pd"].max() * 1.35, 0.03)])
+    return _layout(fig, "Scorecard and model PD", "The two estimates stay visible so a large disagreement cannot be hidden", 310)
 
 
 def score_waterfall(base_score: float, base_components: pd.DataFrame, stressed_components: pd.DataFrame) -> go.Figure:
@@ -290,10 +290,10 @@ def portfolio_scatter(portfolio: pd.DataFrame, highlighted_buyer: str | None = N
         hover_name="buyer",
         hover_data={"country": True, "pd_pct": ":.2f", "exposure_m": ":.2f", "annual_revenue_m": ":.1f", "marker_symbol": False},
         color_discrete_map=SECTOR_COLORS,
-        labels={"pd_pct": "One-year PD (%)", "exposure_m": "Exposure (€m)", "sector": "Sector"},
+        labels={"pd_pct": "PD within one year (%)", "exposure_m": "Exposure (€m)", "sector": "Sector"},
     )
     fig.update_traces(marker=dict(size=10, line=dict(width=0.8, color=PANEL)), opacity=0.86)
-    return _layout(fig, "Exposure versus default risk", "One point per buyer · proposed buyer uses a diamond marker", 440)
+    return _layout(fig, "Exposure and default risk", "Each point is one buyer. The proposed buyer uses a diamond marker", 440)
 
 
 def sector_concentration(portfolio: pd.DataFrame) -> go.Figure:
@@ -350,7 +350,7 @@ def exposure_pareto(portfolio: pd.DataFrame, top_n: int = 12) -> go.Figure:
     return _layout(
         fig,
         "Largest buyer concentration",
-        f"Top {min(top_n, len(ordered))} of {len(ordered)} buyers · line shows cumulative share of total exposure",
+        f"Top {min(top_n, len(ordered))} of {len(ordered)} buyers. The line shows their cumulative share of total exposure",
         440,
     )
 
@@ -368,7 +368,7 @@ def loss_distribution(losses: np.ndarray, mean_loss: float, var_99: float) -> go
     fig.add_vline(x=var_99, line_color=ORANGE, line_width=2, line_dash="dash", annotation_text="99% VaR", annotation_font_color=ORANGE)
     fig.update_xaxes(title="Simulated portfolio loss (€m)")
     fig.update_yaxes(title="Simulation count")
-    return _layout(fig, "Correlated one-year loss distribution", "10,000 simulations · Gaussian macro and sector factors · illustrative LGDs", 430)
+    return _layout(fig, "Simulated portfolio loss", "10,000 runs using common market and sector factors with illustrative loss rates", 430)
 
 
 def calibration_chart(calibration: pd.DataFrame) -> go.Figure:
@@ -396,11 +396,11 @@ def calibration_chart(calibration: pd.DataFrame) -> go.Figure:
     )
     fig.update_xaxes(title="Mean predicted PD", tickformat=".0%", range=[0, upper])
     fig.update_yaxes(title="Observed default rate", tickformat=".0%", range=[0, upper])
-    return _layout(fig, "Holdout calibration", "Ten equal-frequency probability groups · synthetic test sample", 420)
+    return _layout(fig, "Holdout calibration", "Ten equally sized probability groups from the synthetic test sample", 420)
 
 
 def prediction_distribution(test_predictions: pd.DataFrame) -> go.Figure:
-    """Compare holdout probability distributions for defaults and non-defaults."""
+    """Compare holdout probability distributions by observed outcome."""
 
     non_default = test_predictions.loc[test_predictions["default"] == 0, "predicted_pd"]
     default = test_predictions.loc[test_predictions["default"] == 1, "predicted_pd"]
@@ -410,12 +410,12 @@ def prediction_distribution(test_predictions: pd.DataFrame) -> go.Figure:
     fig.add_trace(
         go.Histogram(
             x=non_default,
-            name="No default",
+            name="Did not default",
             histnorm="probability",
             xbins=dict(start=0, end=upper, size=bin_size),
             marker=dict(color=BLUE, line=dict(color=BLUE_LIGHT, width=0.7)),
             opacity=0.62,
-            hovertemplate="Predicted PD %{x:.1%}<br>Share of non-defaults %{y:.1%}<extra></extra>",
+            hovertemplate="Predicted PD %{x:.1%}<br>Share of firms that did not default %{y:.1%}<extra></extra>",
         )
     )
     fig.add_trace(
@@ -430,12 +430,12 @@ def prediction_distribution(test_predictions: pd.DataFrame) -> go.Figure:
         )
     )
     fig.update_layout(barmode="overlay", bargap=0.05)
-    fig.update_xaxes(title="Predicted one-year PD", tickformat=".0%", range=[0, upper])
+    fig.update_xaxes(title="Predicted PD within one year", tickformat=".0%", range=[0, upper])
     fig.update_yaxes(title="Share within outcome group", tickformat=".0%", rangemode="tozero")
     return _layout(
         fig,
         "Holdout prediction separation",
-        f"Unseen synthetic firms · {len(default)} defaults and {len(non_default)} non-defaults · each group normalized to 100%",
+        f"The test sample has {len(default)} defaults and {len(non_default)} firms that did not default. Each group sums to 100%",
         420,
     )
 
@@ -449,9 +449,9 @@ def coefficient_chart(coefficients: pd.DataFrame, top_n: int = 10) -> go.Figure:
             y=plot["label"],
             orientation="h",
             marker_color=colors,
-            hovertemplate="%{y}: %{x:+.2f}<extra></extra>",
+            hovertemplate="%{y}<br>%{x:+.2f}<extra></extra>",
         )
     )
     fig.add_vline(x=0, line_color=MUTED, line_width=1)
     fig.update_xaxes(title="Standardized logistic coefficient")
-    return _layout(fig, "Global challenger coefficients", "Orange increases modelled risk · blue decreases it", 440)
+    return _layout(fig, "Model coefficients", "Orange raises modelled risk and blue lowers it", 440)

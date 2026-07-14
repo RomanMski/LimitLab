@@ -39,7 +39,7 @@ def add_candidate(
 
 
 def portfolio_metrics(portfolio: pd.DataFrame) -> dict[str, float]:
-    """Calculate exposure-weighted risk and concentration indicators."""
+    """Calculate weighted risk and concentration indicators."""
 
     total = float(portfolio["exposure_m"].sum())
     if total <= 0:
@@ -75,7 +75,7 @@ def simulate_correlated_losses(
     sector_correlation: float = 0.10,
     pd_multiplier: float = 1.0,
 ) -> np.ndarray:
-    """Run a transparent Gaussian one-factor-plus-sector loss simulation."""
+    """Run a transparent Gaussian market and sector loss simulation."""
 
     if macro_correlation + sector_correlation >= 1.0:
         raise ValueError("Correlation weights must sum to less than one.")

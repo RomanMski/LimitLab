@@ -1,152 +1,126 @@
-# LimitLab methodology
+# How the calculations work
 
-This note makes every important calculation inspectable. The system is a portfolio project and teaching aid, not a production underwriting framework.
+This note explains the numerical path from the company accounts to the suggested amount of cover. The rules are intentionally simple enough to inspect. They are not meant to reproduce an insurer model.
 
-## 1. Financial evidence
+## Financial ratios
 
-All statement values are annual EUR millions. LimitLab requires at least two periods and calculates:
+All statement values are annual EUR millions. The app needs at least two years so that it can compare the latest year with the year before it.
 
-| Measure | Definition |
+| Measure | Calculation |
 |---|---|
-| Equity ratio | Equity / total assets |
-| Net debt / EBITDA | (Total debt − cash) / EBITDA |
-| Interest coverage | EBIT / interest expense |
-| Current ratio | Current assets / current liabilities |
-| OCF / debt | Operating cash flow / total debt |
-| EBITDA margin | EBITDA / revenue |
-| Revenue growth | Latest revenue / prior revenue − 1 |
-| Debtor days | Receivables / revenue × 365 |
-| Free cash flow margin | (Operating cash flow − capex) / revenue |
+| Equity ratio | Equity divided by total assets |
+| Net debt to EBITDA | Total debt less cash, divided by EBITDA |
+| Interest cover | EBIT divided by interest expense |
+| Current ratio | Current assets divided by current liabilities |
+| Operating cash flow to debt | Operating cash flow divided by total debt |
+| EBITDA margin | EBITDA divided by revenue |
+| Revenue growth | Latest revenue divided by prior revenue, less one |
+| Debtor days | Receivables divided by revenue, multiplied by 365 |
+| Free cash flow margin | Operating cash flow less capital expenditure, divided by revenue |
 
-The app also displays Altman Z'' as an external-style benchmark:
+Altman Z double prime is shown as a reference. It does not drive the suggested limit.
 
 ```text
-Z'' = 6.56 × working capital / assets
-    + 3.26 × retained earnings / assets
-    + 6.72 × EBIT / assets
-    + 1.05 × equity / liabilities
+Z = 6.56 × working capital / assets
+  + 3.26 × retained earnings / assets
+  + 6.72 × EBIT / assets
+  + 1.05 × equity / liabilities
 ```
 
-It does not drive the limit decision.
+## Scorecard
 
-## 2. Expert scorecard
+The scorecard has 100 possible points. Each ratio is converted to a value between zero and one using fixed lower and upper anchors. That value is multiplied by the weight below.
 
-The scorecard assigns 100 maximum points. Each metric is converted to a bounded `0–1` health value using visible lower and upper anchors, then multiplied by its weight.
-
-| Component | Weight |
+| Measure | Points |
 |---|---:|
 | Equity ratio | 15.0 |
-| Net debt / EBITDA | 15.0 |
-| Interest coverage | 15.0 |
+| Net debt to EBITDA | 15.0 |
+| Interest cover | 15.0 |
 | Current ratio | 10.0 |
-| Operating cash flow / debt | 15.0 |
+| Operating cash flow to debt | 15.0 |
 | EBITDA margin | 10.0 |
-| Revenue trend | 7.5 |
+| Revenue growth | 7.5 |
 | Change in debtor days | 7.5 |
 | Free cash flow margin | 5.0 |
 
-Revenue growth is deliberately non-monotonic: sustainable growth receives full credit, contraction is penalised and growth above 35% is treated cautiously.
+Very fast growth does not automatically receive a perfect score. Growth above 35 percent is treated with some caution because it may put pressure on working capital.
 
-The expert PD is a heuristic logistic mapping:
-
-```text
-Expert PD = logistic(2.70 − 0.10 × score)
-```
-
-It is bounded between 0.2% and 45%.
-
-## 3. Statistical challenger
-
-The challenger is a standardized logistic regression trained on 8,000 synthetic firms generated from a fixed seed. The data generator creates correlated financial health, leverage, coverage, liquidity, profitability, cash-flow and trend variables. Defaults are stochastic Bernoulli outcomes drawn from a documented latent probability.
-
-Validation uses a stratified 75/25 split. The scaler and regression are fitted together in one training-only pipeline. The Model Card reports:
-
-- Holdout ROC-AUC
-- Brier score
-- Holdout default rate
-- Decile calibration
-- Standardized global coefficients
-- Observation-level log-odds contributions
-
-The model is intentionally interpretable. The exact contribution for feature `j` is:
+The score is mapped to an illustrative probability with the formula below. The result is limited to a range from 0.2 percent to 45 percent.
 
 ```text
-contribution_j = standardized_value_j × logistic_coefficient_j
+Scorecard PD = logistic(2.70 − 0.10 × score)
 ```
 
-The intercept plus every contribution reconciles to the displayed model PD.
+## Logistic model
 
-## 4. Committee PD and referral
+The second risk estimate comes from a standardized logistic regression. It is trained on 8,000 synthetic firms generated with a fixed seed. The generator creates related values for leverage, cover, liquidity, profitability, cash flow and growth. Defaults are then drawn from the probability implied by those values.
 
-The committee view retains both independent estimates:
+The data is split into a 75 percent training sample and a 25 percent holdout sample. Scaling and fitting happen inside one pipeline using only the training sample. ROC AUC checks the ranking. The Brier score and the calibration chart check the probabilities. The coefficient chart shows the overall direction of each input. The contribution chart shows how the selected company moves away from the model intercept.
 
 ```text
-Committee PD = 55% × expert PD + 45% × model PD
+company contribution = standardized value × logistic coefficient
 ```
 
-If the two PDs differ by at least 7.5 percentage points, the case is referred rather than allowing the blend to conceal uncertainty.
+Adding the intercept and every company contribution gives the displayed model probability.
 
-## 5. Limit sizing
+## Combining the two estimates
 
-The initial capacity is:
+The scorecard receives a weight of 55 percent and the model receives 45 percent.
 
 ```text
-base capacity = min(
-    3% × revenue,
-    12% × equity,
-    15% × current assets
-)
+Combined PD = 55% × scorecard PD + 45% × model PD
 ```
 
-A piecewise-linear PD factor reduces this capacity from approximately 100% for very low risk to zero near 60% PD. A concentration multiplier between 65% and 100% applies modest additional haircuts when the proposed buyer pushes sector exposure above 25% or country exposure above 35%.
+If the two estimates differ by at least 7.5 percentage points, the case is referred. The blend is still shown, but it is not allowed to hide a large disagreement.
+
+## Sizing the limit
+
+The first capacity figure is the lowest of three simple checks.
 
 ```text
-recommended limit = min(
-    requested limit,
-    base capacity × PD factor × concentration multiplier
-)
+Base capacity = minimum of
+3% of revenue
+12% of equity
+15% of current assets
 ```
 
-Limits are rounded down to EUR 50,000 increments.
-
-## 6. Expected loss
+A PD factor then reduces the capacity as risk rises. A concentration factor can reduce it again if the new buyer pushes sector exposure above 25 percent or country exposure above 35 percent. The final amount cannot exceed the amount requested and is rounded down to the nearest €50,000.
 
 ```text
-Expected loss = recommended limit × committee PD × LGD
+Suggested limit = minimum of
+requested limit
+base capacity × PD factor × concentration factor
 ```
 
-LGD is adjustable by the reviewer. The default is 60%.
-
-## 7. Stress engine
-
-The latest period is replaced by a pro-forma alternative. The user controls:
-
-- Revenue change
-- EBITDA-margin change
-- Increase in debtor days
-- Interest-rate increase
-
-Revenue and margin determine stressed EBITDA. Fixed depreciation links EBITDA to EBIT. The interest shock applies to total debt. Receivables are rebuilt from stressed revenue and debtor days. Operating cash flow moves with 75% of the EBITDA change and the change in receivables plus inventory. A negative cash-flow funding gap is split 40% to cash depletion and 60% to incremental debt.
-
-Equity and retained earnings change by the difference between stressed and reported net income; assets remain equal to liabilities plus equity.
-
-The fragility heatmap evaluates 42 revenue/DSO combinations while retaining the selected margin and rate shocks.
-
-## 8. Portfolio simulation
-
-The fictional portfolio contains 36 buyers. Portfolio analytics include weighted PD, expected loss, top-name share and Herfindahl–Hirschman concentration indices.
-
-The loss simulation uses 10,000 seeded Gaussian paths:
+Expected loss uses the suggested amount of cover.
 
 ```text
-latent credit variable =
-    sqrt(12%) × macro factor
-  + sqrt(10%) × sector factor
-  + sqrt(78%) × idiosyncratic factor
+Expected loss = suggested limit × combined PD × loss given default
 ```
 
-A buyer defaults when its latent variable falls below the normal threshold implied by its PD. Loss equals exposure × LGD. The app reports mean loss and 95%/99% loss quantiles.
+## Stress calculation
 
-## 9. Governance boundary
+Stress replaces the latest year with a simple alternative. The reviewer changes revenue, EBITDA margin, debtor days and the interest rate. Revenue and margin set stressed EBITDA. Depreciation links EBITDA to EBIT. The interest shock is applied to total debt. Receivables are rebuilt from stressed revenue and debtor days.
 
-The numerical path contains no generative-AI output. Committee questions and memo text are deterministic transformations of calculated evidence. A future LLM could improve wording, but it should receive structured facts, cite them and remain outside the rating/limit calculation.
+Operating cash flow changes with 75 percent of the EBITDA movement and the change in receivables and inventory. If this creates a funding gap, 40 percent is taken from cash and 60 percent is added to debt. Equity and retained earnings move with the change in net income. The balance sheet is kept in balance.
+
+The heatmap runs 42 combinations of revenue and debtor day shocks while keeping the selected margin and interest shocks fixed.
+
+## Portfolio loss
+
+The fictional portfolio contains 36 buyers. The app calculates exposure weighted PD, expected loss, the largest name share and concentration by sector and country.
+
+The loss simulation runs 10,000 seeded paths. Each buyer is affected by a common market factor, a sector factor and its own company factor.
+
+```text
+Credit variable =
+sqrt(12%) × market factor
++ sqrt(10%) × sector factor
++ sqrt(78%) × company factor
+```
+
+A buyer defaults when its simulated credit variable falls below the threshold implied by its PD. The loss is exposure multiplied by loss given default. The app reports the average loss and the 95 percent and 99 percent loss levels.
+
+## Boundary
+
+No generative model sits inside the rating, limit or loss calculations. The questions and memo are fixed transformations of the calculated evidence. Real underwriting would still require verified information and human authority.

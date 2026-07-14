@@ -2,71 +2,31 @@
 
 ![LimitLab interface preview](assets/limitlab-overview.svg)
 
-LimitLab is a trade-credit buyer review built for a Credit Analyst interview. It turns three years of company financials and a requested insured limit into an auditable recommendation, then tests the buyer under stress and inside a fictional insurance portfolio.
+I built LimitLab as a small trade credit case review for a Credit Analyst interview. I did not want a generic model that prints approve or decline. I wanted something I could use to talk through the accounts, explain where I was unsure, size a limit and show what would make me change my mind.
 
-[Open the local app](http://localhost:8501) · [View the public repository](https://github.com/RomanMski/LimitLab) · [Deploy on Streamlit Community Cloud](https://share.streamlit.io/)
+You can [open the local app](http://localhost:8501), read the [methodology](METHODOLOGY.md) or view the [public repository](https://github.com/RomanMski/LimitLab).
 
-## The 30-second explanation
+## What happens in the app
 
-A supplier often delivers goods before the customer pays. Trade-credit insurance protects that supplier if the customer later fails to pay. The insurer's credit analyst therefore has to answer two questions:
+The Review page starts with one buyer and a requested amount of cover. It calculates leverage, liquidity, profitability and cash conversion from three years of accounts. A fixed scorecard and a logistic model produce separate default estimates. If those estimates are too far apart, the case is referred instead of hiding the disagreement inside an average.
 
-1. **How likely is this customer to fail?**
-2. **How much exposure should we safely insure?**
+The suggested limit starts with the lowest of three capacity checks based on revenue, equity and current assets. Default risk and portfolio concentration can reduce that amount. The bridge chart shows every step from the first capacity figure to the final rounded limit.
 
-LimitLab demonstrates that workflow with fictional data. It analyses the customer's accounts, compares two independent risk methods, proposes an insured limit and shows what happens under financial stress. It then checks whether adding the customer would create too much concentration in the insurer's entire portfolio.
+Stress changes the latest year for sales, margin, debtor days and interest costs. Portfolio adds the buyer to a fictional book and recalculates concentration and simulated loss. Model shows the holdout results, calibration and coefficients. About explains the project in plain language.
 
-It is best understood as a **decision-support and interview-demonstration tool**, not an automated approval system.
+## The Nordlicht example
 
-The project deliberately avoids an opaque “AI says approve” workflow. It keeps three layers separate:
+Nordlicht is the case I would use in the interview. Revenue grows from €54m to €81m, which looks good at first. Over the same period receivables rise from €8m to €18m, inventory rises from €9m to €21m and operating cash flow falls from €4m to €0.4m. The expert scorecard reacts more strongly than the logistic model, so the app refers the case for manual review and cuts the requested cover.
 
-1. **Evidence:** reported financials, ratios, trends and portfolio exposure.
-2. **Policy:** a transparent expert scorecard and limit-sizing rules.
-3. **Challenge:** an interpretable logistic model whose disagreements are referred to a human committee.
+That gives me a useful discussion rather than a perfect answer. I can explain why fast growth may still create credit risk, why two methods disagree and why the final amount of cover also depends on the existing portfolio.
 
-All included companies, exposures and outcomes are fictional. The statistical model is trained on clearly labelled synthetic firms and is not production calibrated.
+## The model
 
-## What each screen does
+The model is a standardized logistic regression trained on 8,000 synthetic firms. It uses a fixed seed and a stratified train and holdout split. ROC AUC checks whether it ranks risk sensibly. The Brier score and calibration chart check the probabilities. The app also shows the coefficients and the contribution made by each input for the selected buyer.
 
-| Screen | Plain-English purpose |
-|---|---|
-| **Buyer Review** | Reads the selected buyer's accounts, shows the main financial risks and proposes an insured limit. This is the default view. |
-| **Downside** | Applies a downturn and reveals where the rating or proposed limit stops being defensible. |
-| **Portfolio** | Checks whether the buyer adds too much sector, country or single-name concentration. |
-| **Model Review** | Shows how the statistical model was validated, explained and deliberately limited. |
-| **Guide** | Explains the trade-credit problem, the workflow and every important term. |
+The model is deliberately limited. It has no real insurer claims, payment history, bureau data or management assessment. It is a transparent second opinion, not a production rating engine.
 
-## What the main outputs mean
-
-- **PD — probability of default:** estimated one-year chance that the buyer fails.
-- **LGD — loss given default:** percentage of exposure expected not to be recovered after failure.
-- **Expected loss:** `PD × LGD × exposure`.
-- **Insured limit:** maximum buyer exposure the insurer is willing to cover.
-- **Debtor days / DSO:** how long customers take to pay; a sharp increase can warn of collection problems.
-- **HHI:** concentration score; higher means risk is clustered in fewer sectors or countries.
-- **Loss VaR:** a severe simulated portfolio-loss percentile, used to understand downside beyond the average.
-- **ROC-AUC:** how well the model ranks riskier firms above safer ones.
-- **Brier score:** probability-forecast error; lower is better.
-
-## What the demo does
-
-- Analyses liquidity, leverage, profitability, debt service and cash conversion
-- Indexes revenue, receivables, inventory and operating cash flow to expose growth that is consuming working capital
-- Compares an expert scorecard with an interpretable statistical challenger
-- Sizes a trade-credit limit from financial capacity, PD and concentration haircuts
-- Reconciles every sizing step in an exact insured-limit bridge
-- Calculates expected loss as `PD × LGD × recommended exposure`
-- Applies interactive revenue, margin, debtor-day and interest-rate shocks
-- Draws a two-dimensional fragility map showing where the proposed limit collapses
-- Adds the buyer to a 36-name fictional portfolio
-- Measures sector/country concentration, HHI and largest-name exposure
-- Shows a buyer-level Pareto view of cumulative portfolio concentration
-- Runs a seeded 10,000-path correlated default-loss simulation
-- Compares holdout prediction distributions for defaults and non-defaults
-- Produces evidence-linked committee questions and a downloadable memo
-- Records analyst overrides and their rationale in the exported audit trail
-- Accepts a user-supplied CSV or XLSX financial statement template
-
-## Run locally
+## Run it
 
 ```powershell
 cd D:\codex\limitlab_trade_credit
@@ -74,103 +34,36 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The app opens at `http://localhost:8501`.
+The app opens at [http://localhost:8501](http://localhost:8501).
 
-## Recommended three-minute interview demo
-
-1. Open **Nordlicht Retail Imports GmbH**.
-2. Point out that revenue grew 21%, while free cash flow remained negative and debtor days increased.
-3. Show the scorecard/model disagreement and the `REFER` recommendation.
-4. Open **Downside** and press **Apply severe case**.
-5. Show the rating migration, reduced limit and fragility heatmap.
-6. Open **Portfolio** and explain why a buyer-level decision also depends on concentration.
-7. Finish on **Model Review** and explain why synthetic model evidence is labelled and cannot replace analyst judgment.
-
-The central interview line is:
-
-> I built the system to expose disagreement and fragility, not to automate away the credit analyst.
-
-## Decision design
-
-The expert scorecard allocates 100 points across:
-
-- Equity ratio
-- Net debt / EBITDA
-- Interest coverage
-- Current ratio
-- Operating cash flow / debt
-- EBITDA margin
-- Revenue trend
-- Change in debtor days
-- Free cash flow margin
-
-The statistical challenger is a standardized logistic regression. The app shows both observation-level log-odds contributions and global coefficients. A large difference between the expert and model PD forces committee referral.
-
-The initial capacity is the minimum of:
-
-- 3% of annual revenue
-- 12% of equity
-- 15% of current assets
-
-That capacity is reduced by the blended PD risk factor and a portfolio concentration multiplier. The exact rules are documented in [METHODOLOGY.md](METHODOLOGY.md).
-
-## Reproducibility and validation
+## Test it
 
 ```powershell
 python -m pytest -q
+python -m ruff check .
 ```
 
-The test suite covers:
+The tests cover the accounting identities, upload validation, scorecard and model behaviour, stress calculations, limit policy, portfolio simulation, chart inputs and every page of the Streamlit app. The interaction test also changes the stress controls and checks that the portfolio switch reruns without an error.
 
-- Financial-statement validation and accounting identities
-- Ratio and stress calculations
-- Stress monotonicity
-- Model reproducibility, holdout quality and contribution reconciliation
-- Limit-policy behaviour and expected-loss identities
-- Portfolio metric reconciliation
-- Reproducible correlated loss simulation
-- Chart data sufficiency
-- Smoke tests across every interactive application view
-
-The random seeds, synthetic data generator, model pipeline and scenario transformations are version-controlled. No external API or secret is required.
-
-## Publish the browser version
-
-The repository is deployment-ready and needs no secrets. In [Streamlit Community Cloud](https://share.streamlit.io/), create an app with:
+## Project layout
 
 ```text
-Repository  RomanMski/LimitLab
-Branch      main
-Entry file  app.py
-App URL     limitlab-trade-credit
+app.py                  Streamlit interface
+limitlab/data.py        Fictional companies and upload checks
+limitlab/finance.py     Ratios and stress calculations
+limitlab/risk.py        Scorecard and rating map
+limitlab/model.py       Synthetic data and logistic model
+limitlab/decision.py    Limit sizing rules
+limitlab/portfolio.py   Concentration and loss simulation
+limitlab/memo.py        Review questions and memo export
+limitlab/charts.py      Plotly charts
+tests                   Automated checks
 ```
 
-After deployment, replace the local link near the top of this page with the assigned `streamlit.app` address.
+## Put it online
 
-## Project structure
+The repository is ready for Streamlit Community Cloud and does not need secrets. The repository is `RomanMski/LimitLab`, the branch is `main` and the entry file is `app.py`. Streamlit requires the repository owner to connect GitHub once before it can create the public browser address.
 
-```text
-app.py                         Streamlit interface
-limitlab/data.py               Fictional cases, upload validation, portfolio generator
-limitlab/finance.py            Ratios and stress transformations
-limitlab/risk.py               Expert scorecard and rating mapping
-limitlab/model.py              Synthetic data and logistic challenger
-limitlab/decision.py           Limit sizing and decision policy
-limitlab/portfolio.py          Concentration and loss simulation
-limitlab/memo.py               Committee challenge and memo export
-limitlab/charts.py             Plotly visual system
-tests/                         Automated validation suite
-examples/                      Upload-ready financial template
-```
+## What this is not
 
-## Important limitations
-
-- No real insurer claims, payment-performance or policy data are used.
-- The PDs, rating bands, LGDs, correlations and limit policy are illustrative.
-- The simplified stress model is a teaching tool, not a full integrated financial forecast.
-- Real decisions require verified accounts, bureau information, payment history, management assessment, policy terms and human authority.
-- Altman Z'' is displayed only as a benchmark and is not treated as the decision model.
-
-## Why this is relevant
-
-The project demonstrates financial-statement analysis, computer-assisted ratings, credit-committee preparation, portfolio analysis, Excel/CSV workflows and tool improvement—the core responsibilities described for the Hamburg Trade Credit Analyst role.
+This is not live underwriting software. All companies, exposures and outcomes are fictional. The rating bands, default probabilities, recovery assumptions, correlations and limit rules are illustrative. A real review would also need verified accounts, payment behaviour, external credit information, management assessment, policy wording and the authority of a human analyst.

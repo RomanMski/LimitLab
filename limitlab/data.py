@@ -36,7 +36,7 @@ BUYER_CASES = {
         "country": "Germany",
         "sector": "Manufacturing",
         "description": (
-            "A profitable precision-components manufacturer with improving leverage, "
+            "A profitable precision components manufacturer with improving leverage, "
             "stable cash conversion and diversified industrial customers."
         ),
         "requested_limit_m": 1.80,
@@ -52,7 +52,7 @@ BUYER_CASES = {
         "country": "Germany",
         "sector": "Retail",
         "description": (
-            "A fast-growing consumer-goods importer. Sales look impressive, but working "
+            "A fast growing consumer goods importer. Sales look impressive, but working "
             "capital, leverage and cash conversion have deteriorated sharply."
         ),
         "requested_limit_m": 1.50,
@@ -84,7 +84,7 @@ BUYER_CASES = {
         "country": "Spain",
         "sector": "Wholesale",
         "description": (
-            "A growing renewable-components distributor with acceptable profitability, "
+            "A growing renewable components distributor with acceptable profitability, "
             "moderate leverage and some sensitivity to slower customer payments."
         ),
         "requested_limit_m": 1.35,
@@ -108,7 +108,7 @@ def get_buyer_cases() -> dict[str, dict]:
 
 
 def upload_template() -> pd.DataFrame:
-    """Return the three-year financial statement template used by the uploader."""
+    """Return the financial statement template used by the uploader."""
 
     return get_buyer_cases()["Nordlicht Retail Imports GmbH"]["financials"].copy()
 
@@ -120,13 +120,13 @@ def validate_financial_upload(frame: pd.DataFrame) -> pd.DataFrame:
     normalized.columns = [str(column).strip().lower() for column in normalized.columns]
     missing = sorted(set(FINANCIAL_COLUMNS) - set(normalized.columns))
     if missing:
-        raise ValueError(f"Missing required columns: {', '.join(missing)}")
+        raise ValueError(f"These columns are missing. {', '.join(missing)}")
     normalized = normalized[FINANCIAL_COLUMNS].copy()
     for column in FINANCIAL_COLUMNS:
         normalized[column] = pd.to_numeric(normalized[column], errors="coerce")
     if normalized.isna().any().any():
         bad = normalized.columns[normalized.isna().any()].tolist()
-        raise ValueError(f"Non-numeric or blank values in: {', '.join(bad)}")
+        raise ValueError(f"These columns contain a blank or non numeric value. {', '.join(bad)}")
     if len(normalized) < 2:
         raise ValueError("At least two annual observations are required.")
     if normalized["year"].duplicated().any():
@@ -135,12 +135,12 @@ def validate_financial_upload(frame: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Revenue, total assets and equity must be positive.")
     balance_gap = (normalized["total_assets"] - normalized["total_liabilities"] - normalized["equity"]).abs()
     if (balance_gap > 0.15).any():
-        raise ValueError("Balance sheet does not balance: assets must equal liabilities plus equity.")
+        raise ValueError("The balance sheet does not balance. Assets must equal liabilities plus equity.")
     return normalized.sort_values("year").reset_index(drop=True)
 
 
 def make_portfolio(seed: int = 91, n: int = 36) -> pd.DataFrame:
-    """Generate a deterministic fictional trade-credit portfolio."""
+    """Generate a deterministic fictional trade credit portfolio."""
 
     rng = np.random.default_rng(seed)
     prefixes = [

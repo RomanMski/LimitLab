@@ -1,4 +1,4 @@
-"""LimitLab — interactive trade-credit underwriting and portfolio stress lab."""
+"""LimitLab trade credit review app."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from limitlab.risk import COUNTRY_RISK, SECTOR_RISK, model_feature_row, run_scor
 
 
 st.set_page_config(
-    page_title="LimitLab — Buyer Risk and Limit Review",
+    page_title="LimitLab trade credit review",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -60,23 +60,18 @@ CSS = """
 [data-testid="stSidebar"] { background: #0d141c; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { font-family: 'DM Sans', sans-serif; }
 [data-testid="stHeader"] { background: rgba(10,15,21,.72); }
-.block-container { padding-top: 2rem; padding-bottom: 4rem; max-width: 1480px; }
+.block-container { padding-top: 1rem; padding-bottom: 4rem; max-width: 1480px; }
 h1,h2,h3 { font-family: 'DM Sans', sans-serif !important; letter-spacing: -0.03em; color: var(--ink) !important; }
 p,li,label { color: #cbd2d9; }
 .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: .5rem; }
-.hero { border-bottom: 1px solid var(--line); padding: .25rem 0 1.1rem; margin-bottom: 1.05rem; }
-.brand-lockup { display: flex; align-items: center; gap: .65rem; font-family: 'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing: .14em; color: #aab5c0; margin-bottom: .8rem; }
-.brand-mark { display: grid; grid-template-columns: repeat(2, 7px); gap: 3px; transform: rotate(45deg); }
-.brand-mark i { width: 7px; height: 7px; display: block; background: var(--orange); border-radius: 1px; }
-.brand-mark i:nth-child(2), .brand-mark i:nth-child(3) { background: var(--blue); }
-.hero h1 { font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 1.02; margin: 0; }
-.hero h1 span { color: var(--orange); }
-.hero p { max-width: 840px; color: var(--muted); font-size: .96rem; margin: .7rem 0 0 0; }
-.case-strip { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .8rem 0 1.05rem 0; }
-.case-strip h2 { font-size: 1.25rem; margin: 0 0 .32rem 0; }
-.case-strip p { margin: 0; color: var(--muted); max-width: 790px; }
+.hero { border-bottom: 1px solid var(--line); padding: 0 0 .7rem; margin-bottom: .75rem; }
+.hero h1 { color: #f4f1ea !important; font-size: 1.85rem; line-height: 1.05; margin: 0; }
+.hero p { max-width: 840px; color: var(--muted); font-size: .88rem; margin: .35rem 0 0 0; }
+.case-strip { display: flex; justify-content: space-between; gap: 1rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .62rem .85rem; margin: .55rem 0 .65rem 0; }
+.case-strip h2 { font-size: 1.12rem; margin: 0; }
+.case-strip p { margin: 0; color: var(--muted); max-width: 790px; font-size: .86rem; }
 .case-meta { font-family: 'IBM Plex Mono', monospace; color: #cbd2d9; font-size: .78rem; white-space: nowrap; padding-top: .2rem; }
-.decision-banner { display: grid; grid-template-columns: minmax(180px,.75fr) 2fr; gap: 1rem; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--orange); background: var(--panel); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .3rem 0 1rem 0; box-shadow: 0 16px 42px rgba(0,0,0,.16); }
+.decision-banner { display: grid; grid-template-columns: minmax(150px,.6fr) 2fr; gap: .8rem; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--orange); background: var(--panel); border-radius: 10px; padding: .85rem 1rem; margin: .25rem 0 .75rem 0; }
 .decision-banner.action-approve { border-left-color: var(--blue); }
 .decision-banner.action-reduce { border-left-color: var(--gold); }
 .decision-banner.action-refer { border-left-color: var(--orange); }
@@ -85,14 +80,14 @@ p,li,label { color: #cbd2d9; }
 .decision-banner.action-reduce .decision-action { color: var(--gold); }
 .decision-banner.action-refer .decision-action { color: var(--orange); }
 .decision-banner.action-decline .decision-action { color: #d991b6; }
-.decision-action { font-family: 'IBM Plex Mono', monospace; font-size: 1.65rem; font-weight: 600; letter-spacing: .04em; color: var(--orange); }
+.decision-action { font-family: 'IBM Plex Mono', monospace; font-size: 1.4rem; font-weight: 600; letter-spacing: .04em; color: var(--orange); }
 .decision-copy { color: #d7dde3; }
 .decision-copy b { color: var(--ink); }
-.metric-card { min-height: 112px; position: relative; overflow: hidden; background: rgba(17,25,34,.92); border: 1px solid var(--line); border-radius: 12px; padding: .95rem 1rem; box-shadow: 0 12px 30px rgba(0,0,0,.10); }
+.metric-card { min-height: 80px; position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: .62rem .72rem; }
 .metric-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--blue); opacity: .72; }
 .metric-label { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; }
-.metric-value { font-family: 'IBM Plex Mono', monospace; color: var(--ink); font-size: 1.48rem; margin-top: .42rem; }
-.metric-detail { color: var(--muted); font-size: .76rem; margin-top: .32rem; }
+.metric-value { font-family: 'IBM Plex Mono', monospace; color: var(--ink); font-size: 1.28rem; margin-top: .25rem; }
+.metric-detail { color: var(--muted); font-size: .7rem; margin-top: .18rem; }
 .section-kicker { font-family: 'IBM Plex Mono', monospace; color: var(--orange); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; margin-top: 1.6rem; }
 .question { border-left: 2px solid var(--gold); background: var(--panel); padding: .78rem .95rem; margin: .5rem 0; border-radius: 0 8px 8px 0; color: #d7dde3; }
 .callout { border: 1px solid var(--line); background: var(--panel-2); padding: 1rem 1.1rem; border-radius: 12px; color: #d7dde3; }
@@ -124,7 +119,7 @@ div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input { bac
 """
 
 
-@st.cache_resource(show_spinner="Training the challenger model…")
+@st.cache_resource(show_spinner="Training the logistic model")
 def load_model():
     return train_challenger_model()
 
@@ -153,12 +148,13 @@ def parse_uploaded_file(uploaded_file) -> pd.DataFrame:
 
 
 def sidebar_inputs(cases: dict[str, dict]) -> tuple[dict, float, int, float]:
-    st.sidebar.markdown('<div class="eyebrow">Decision inputs</div>', unsafe_allow_html=True)
+    st.sidebar.markdown('<div class="eyebrow">Inputs</div>', unsafe_allow_html=True)
     selected_name = st.sidebar.selectbox("Buyer case", list(cases), index=1)
     buyer = cases[selected_name]
 
-    with st.sidebar.expander("Use your own financials"):
-        st.caption("Upload the supplied CSV/XLSX format. Values are annual €m except year.")
+    show_upload = st.sidebar.checkbox("Upload my own financials")
+    if show_upload:
+        st.caption("Upload the supplied CSV or Excel format. Financial values are annual €m.")
         st.download_button(
             "Download input template",
             upload_template().to_csv(index=False).encode("utf-8"),
@@ -174,7 +170,7 @@ def sidebar_inputs(cases: dict[str, dict]) -> tuple[dict, float, int, float]:
                     "name": st.text_input("Buyer name", value=Path(uploaded.name).stem.replace("_", " ").title()),
                     "country": st.selectbox("Country", list(COUNTRY_RISK), index=0),
                     "sector": st.selectbox("Sector", list(SECTOR_RISK), index=0),
-                    "description": "User-uploaded financial statements. External information and source verification remain required.",
+                    "description": "Uploaded financial statements. External information and source verification are still required.",
                     "requested_limit_m": 1.0,
                     "terms_days": 60,
                     "financials": financials,
@@ -184,7 +180,7 @@ def sidebar_inputs(cases: dict[str, dict]) -> tuple[dict, float, int, float]:
                 st.error(str(exc))
 
     requested_limit = st.sidebar.slider(
-        "Requested insured limit (€m)",
+        "Requested cover (€m)",
         min_value=0.10,
         max_value=5.00,
         value=float(buyer["requested_limit_m"]),
@@ -196,9 +192,9 @@ def sidebar_inputs(cases: dict[str, dict]) -> tuple[dict, float, int, float]:
         value=int(buyer["terms_days"]),
         format_func=lambda value: f"{value} days",
     )
-    lgd = st.sidebar.slider("Loss given default", 30, 90, 60, 5) / 100.0
+    lgd = st.sidebar.slider("Loss if the buyer defaults", 30, 90, 60, 5) / 100.0
     st.sidebar.markdown(
-        '<div class="governance">Demo only · fictional cases and portfolio · synthetic model training data · analyst review required.</div>',
+        '<div class="governance">This is a demo using fictional companies, a fictional portfolio and synthetic model data. A real decision still needs analyst review.</div>',
         unsafe_allow_html=True,
     )
     return buyer, requested_limit, terms_days, lgd
@@ -262,8 +258,8 @@ def ratio_table(analysis: dict) -> pd.DataFrame:
 
 def render_case_header(buyer: dict, terms_days: int) -> None:
     st.markdown(
-        f"""<div class="case-strip"><div><h2>{buyer['name']}</h2><p>{buyer['description']}</p></div>
-        <div class="case-meta">{buyer['country']} · {buyer['sector']} · {terms_days}D terms</div></div>""",
+        f"""<div class="case-strip"><div><h2>{buyer['name']}</h2></div>
+        <div class="case-meta">{buyer['country']} | {buyer['sector']} | {terms_days} day terms</div></div>""",
         unsafe_allow_html=True,
     )
 
@@ -272,15 +268,15 @@ def render_decision_summary(analysis: dict) -> None:
     decision = analysis["decision"]
     st.markdown(
         f"""<div class="decision-banner action-{decision.action.lower()}"><div class="decision-action">{decision.action}</div>
-        <div class="decision-copy"><b>Recommend €{decision.recommended_limit_m:.2f}m</b> of the €{decision.requested_limit_m:.2f}m request.
-        The committee blend is {decision.committee_pd:.2%} PD / {decision.rating}; base expected loss is €{decision.expected_loss_m * 1000:.0f}k.</div></div>""",
+        <div class="decision-copy"><b>Suggested cover €{decision.recommended_limit_m:.2f}m</b> from a €{decision.requested_limit_m:.2f}m request.
+        The blended PD is {decision.committee_pd:.2%}, the rating is {decision.rating}, and expected loss is €{decision.expected_loss_m * 1000:.0f}k.</div></div>""",
         unsafe_allow_html=True,
     )
     cols = st.columns(5)
     values = [
         ("Internal rating", decision.rating, "Illustrative demo band"),
         ("Expert score", f"{analysis['scorecard'].score:.1f}/100", f"Heuristic PD {analysis['scorecard'].pd:.2%}"),
-        ("Model PD", f"{analysis['model_pd']:.2%}", "Interpretable logistic challenger"),
+        ("Model PD", f"{analysis['model_pd']:.2%}", "Logistic model using synthetic data"),
         ("Recommended limit", f"€{decision.recommended_limit_m:.2f}m", f"Requested €{decision.requested_limit_m:.2f}m"),
         ("Expected loss", f"€{decision.expected_loss_m * 1000:.0f}k", "PD × LGD × recommended limit"),
     ]
@@ -289,38 +285,36 @@ def render_decision_summary(analysis: dict) -> None:
             metric_card(label, value, detail)
 
 
-def decision_in_plain_english(analysis: dict) -> str:
+def analyst_read(analysis: dict) -> str:
     decision = analysis["decision"]
     explanations = {
         "APPROVE": "The requested amount fits the buyer's financial capacity and the current portfolio rules.",
         "REDUCE": "The buyer remains insurable, but the requested amount exceeds the supported risk capacity.",
-        "REFER": "Hold the automatic decision. The expert score and statistical challenger disagree enough to require manual review.",
+        "REFER": "Hold the automatic decision. The scorecard and logistic model disagree enough to require manual review.",
         "DECLINE": "The current evidence does not support a meaningful insured limit under the illustrative policy.",
     }
     return (
-        f"<strong>Analyst read.</strong> {explanations[decision.action]} "
+        f"<strong>My read</strong><br>{explanations[decision.action]} "
         f"System limit €{decision.recommended_limit_m:.2f}m against a €{decision.requested_limit_m:.2f}m request."
     )
 
 
-def start_here_page(buyer: dict, analysis: dict) -> None:
-    st.markdown('<div class="section-kicker">Start here · two-minute explanation</div>', unsafe_allow_html=True)
-    st.header("What problem does LimitLab solve?")
-    st.markdown(
-        """<div class="plain-answer"><strong>The business situation:</strong> A supplier sells goods to another company today but may wait 30–120 days for payment. Trade-credit insurance can protect the supplier if that buyer fails to pay. A credit analyst must decide whether the buyer is safe enough to insure—and, crucially, how much exposure to accept.</div>""",
-        unsafe_allow_html=True,
+def about_page(buyer: dict, analysis: dict) -> None:
+    st.header("Why I built this")
+    st.write(
+        "I wanted a project I could actually discuss in a credit interview. A supplier may wait months to be paid, so the job is not only to estimate whether a buyer might fail. It is also to decide how much exposure makes sense and what would make that view change."
     )
     st.write(
-        "LimitLab is a fictional decision-support prototype for that analyst. It reads company accounts, measures financial risk, proposes an insured limit, then tests whether the decision survives a downturn and still fits the overall insurance portfolio."
+        "The app reads a small set of company accounts, compares a simple scorecard with a logistic model, sizes a limit, applies a downside case and checks the result against a fictional portfolio. The final decision stays with the analyst."
     )
 
-    st.subheader("The decision flow")
+    st.subheader("How the review works")
     cards = st.columns(4)
     content = [
-        ("01 · EVIDENCE", "Read the company", "Turn three years of financial statements into leverage, liquidity, profitability and cash-conversion signals."),
-        ("02 · CHALLENGE", "Compare two views", "An expert scorecard and a transparent statistical model estimate risk independently. Disagreement is shown, not hidden."),
-        ("03 · DECISION", "Size the limit", "Combine financial capacity, default risk, potential recovery and portfolio concentration to propose an insured amount."),
-        ("04 · DOWNSIDE", "Try to break it", "Shock sales, margins, payment delays and interest rates. Then see how the buyer changes the entire portfolio's loss distribution."),
+        ("Financials", "Read the accounts", "Look at leverage, liquidity, margins and whether growth is turning into cash."),
+        ("Risk", "Compare two estimates", "Keep the scorecard and model separate so a disagreement is easy to spot."),
+        ("Limit", "Size the exposure", "Start with financial capacity, then allow for default risk and portfolio concentration."),
+        ("Downside", "Change the assumptions", "Stress sales, margins, payment delays and interest costs before accepting the base case."),
     ]
     for column, (number, title, description) in zip(cards, content):
         with column:
@@ -329,56 +323,36 @@ def start_here_page(buyer: dict, analysis: dict) -> None:
                 unsafe_allow_html=True,
             )
 
-    st.markdown('<div class="section-kicker">Worked example</div>', unsafe_allow_html=True)
-    st.subheader(f"What is the tool saying about {buyer['name']}?")
-    st.markdown(f'<div class="plain-answer">{decision_in_plain_english(analysis)}</div>', unsafe_allow_html=True)
+    st.subheader(f"Current example with {buyer['name']}")
+    st.markdown(f'<div class="plain-answer">{analyst_read(analysis)}</div>', unsafe_allow_html=True)
     cols = st.columns(4)
     worked_values = [
-        ("Customer request", f"€{analysis['decision'].requested_limit_m:.2f}m", "Amount the supplier wants insured"),
-        ("Tool recommendation", f"€{analysis['decision'].recommended_limit_m:.2f}m", "Illustrative maximum exposure"),
-        ("Default estimate", f"{analysis['decision'].committee_pd:.2%}", "Estimated one-year chance of failure"),
-        ("Expected loss", f"€{analysis['decision'].expected_loss_m * 1000:.0f}k", "Probability × loss severity × exposure"),
+        ("Requested", f"€{analysis['decision'].requested_limit_m:.2f}m", "Cover requested by the supplier"),
+        ("Suggested", f"€{analysis['decision'].recommended_limit_m:.2f}m", "Limit supported by the demo rules"),
+        ("Default estimate", f"{analysis['decision'].committee_pd:.2%}", "Estimated chance of default in one year"),
+        ("Expected loss", f"€{analysis['decision'].expected_loss_m * 1000:.0f}k", "Probability times severity times exposure"),
     ]
     for column, item in zip(cols, worked_values):
         with column:
             metric_card(*item)
 
-    left, right = st.columns([1.05, 1.0])
-    with left:
-        st.subheader("What this demonstrates to a recruiter")
-        st.markdown(
-            """
-- **Corporate finance:** reading statements and identifying cash-flow deterioration beneath headline growth
-- **Financial mathematics:** probabilities, expected loss, stress testing, concentration and simulated tail loss
-- **Statistics and ML:** holdout validation, calibration, logistic regression and explainable feature contributions
-- **Programming:** a reproducible Python data pipeline, interactive Streamlit interface and automated tests
-- **Risk judgment:** human overrides, committee referrals and explicit model limitations
-"""
-        )
-    with right:
-        st.subheader("Where to click next")
-        st.markdown(
-            """
-1. **Buyer Review** — inspect the company and proposed decision.
-2. **Downside** — apply the severe case and watch the limit change.
-3. **Portfolio** — see why an acceptable company can still create too much concentration.
-4. **Model Review** — inspect how the statistical model was tested and what it cannot claim.
-"""
-        )
-        st.info("Best interview demo: keep the default Nordlicht case. It looks attractive because sales are growing, but cash conversion tells a more cautious story.")
+    st.subheader("How I would show it in the interview")
+    st.write(
+        "I would keep Nordlicht selected. Revenue grows from €54m to €81m, but operating cash flow falls from €4m to €0.4m while receivables and inventory climb. That gives me a concrete reason to question the headline growth. I would then open Stress, apply the severe case, and finish with Portfolio and Model."
+    )
+    st.info("The numbers are fictional. The point is the reasoning, the audit trail and how the decision changes when the assumptions move.")
 
-    st.markdown('<div class="section-kicker">Plain-English glossary</div>', unsafe_allow_html=True)
-    st.subheader("The terms used in the app")
+    st.subheader("Terms used in the app")
     glossary = [
-        ("PD", "Probability of default: the estimated chance that the buyer fails within one year."),
-        ("LGD", "Loss given default: the percentage of exposure the insurer expects not to recover after a failure."),
-        ("Expected loss", "PD × LGD × exposure. The long-run average loss implied by the assumptions."),
+        ("PD", "Probability of default. The estimated chance that the buyer fails within one year."),
+        ("LGD", "Loss given default. The share of exposure the insurer expects not to recover after a failure."),
+        ("Expected loss", "PD × LGD × exposure. The long run average loss implied by the assumptions."),
         ("Insured limit", "The maximum buyer exposure the insurer is willing to cover."),
         ("Debtor days / DSO", "How long customers take to pay. A sharp increase can signal collection problems."),
         ("Internal rating", "A compact risk band that translates a probability into labels such as BBB, B or CCC."),
         ("HHI", "A concentration measure. Higher values mean more portfolio exposure is clustered in fewer sectors or countries."),
-        ("Loss VaR", "A high-percentile simulated loss—not the expected loss, but a severe outcome used to understand tail risk."),
-        ("ROC-AUC", "How well the model ranks safer firms below riskier firms. It does not prove the probabilities are calibrated."),
+        ("Loss VaR", "A high percentile simulated loss. It is a severe outcome rather than the average expected loss."),
+        ("ROC AUC", "How well the model ranks safer firms below riskier firms. It does not prove the probabilities are calibrated."),
         ("Brier score", "The average squared error of probability forecasts. Lower is better."),
     ]
     glossary_cols = st.columns(2)
@@ -390,14 +364,22 @@ def start_here_page(buyer: dict, analysis: dict) -> None:
 def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, terms_days: int, lgd: float, analysis: dict, portfolio: pd.DataFrame) -> None:
     render_case_header(buyer, terms_days)
     render_decision_summary(analysis)
-    st.markdown(f'<div class="plain-answer">{decision_in_plain_english(analysis)}</div>', unsafe_allow_html=True)
 
-    left, right = st.columns([1.35, 1.0])
+    left, right = st.columns(2)
     with left:
         plot(financial_overview(history))
     with right:
+        plot(cash_conversion_index(history))
+
+    st.markdown(f'<div class="plain-answer">{analyst_read(analysis)}</div>', unsafe_allow_html=True)
+    st.caption(buyer["description"])
+
+    left, right = st.columns([1.0, 1.15])
+    with left:
         st.markdown('<div class="section-kicker">Credit snapshot</div>', unsafe_allow_html=True)
         st.dataframe(ratio_table(analysis), hide_index=True, width="stretch", height=385)
+    with right:
+        plot(limit_bridge(analysis["decision"]))
 
     left, right = st.columns(2)
     with left:
@@ -405,62 +387,48 @@ def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, 
     with right:
         plot(contribution_chart(analysis["contributions"]))
 
-    left, right = st.columns(2)
-    with left:
-        plot(cash_conversion_index(history))
-    with right:
-        plot(limit_bridge(analysis["decision"]))
-
-    with st.expander("What do the two risk methods mean?"):
-        st.write(
-            "The expert scorecard awards transparent points using familiar financial ratios. The statistical challenger is a logistic regression that learned relationships from synthetic companies. Neither is allowed to hide the other: if their default estimates differ materially, the case is referred to a person."
-        )
-        st.write(
-            "Orange model contributions increase estimated default risk; blue contributions reduce it. These are changes in log-odds, not percentage points."
-        )
+    st.caption(
+        "The scorecard uses fixed rules. The logistic model learned a second view from synthetic companies. Orange model contributions raise the estimate and blue contributions lower it."
+    )
 
     left, right = st.columns([1.0, 1.15])
     with left:
         plot(pd_comparison(analysis["scorecard"].pd, analysis["model_pd"], analysis["decision"].committee_pd))
         decision = analysis["decision"]
-        with st.expander("How the limit was sized"):
-            for label, value in decision.capacity_components.items():
-                st.write(f"**{label}:** €{value:.2f}m")
-            st.write(f"**Binding base capacity:** €{decision.base_capacity_m:.2f}m")
-            st.write(f"**PD risk factor:** {decision.risk_factor:.0%}")
-            st.write(f"**Concentration multiplier:** {decision.concentration_multiplier:.0%}")
+        st.caption(
+            f"The binding capacity is €{decision.base_capacity_m:.2f}m. The PD factor is {decision.risk_factor:.0%} and the concentration factor is {decision.concentration_multiplier:.0%}."
+        )
     with right:
         sector_share = portfolio_sector_share(portfolio, buyer["sector"], analysis["decision"].recommended_limit_m)
         questions = committee_questions(
             analysis["ratios"], analysis["scorecard"], analysis["decision"], sector_share=sector_share
         )
-        st.markdown('<div class="section-kicker">Committee challenger</div>', unsafe_allow_html=True)
-        st.subheader("Questions the numbers should trigger")
+        st.subheader("Questions for review")
         for question in questions:
             st.markdown(f'<div class="question">{question}</div>', unsafe_allow_html=True)
 
-        with st.expander("Record analyst judgment / override"):
-            action_options = [analysis["decision"].action] + [
-                action for action in ["APPROVE", "REDUCE", "REFER", "DECLINE"] if action != analysis["decision"].action
-            ]
-            analyst_action = st.selectbox("Final analyst decision", action_options)
-            analyst_limit = st.number_input(
-                "Final insured limit (€m)",
-                min_value=0.0,
-                max_value=float(requested_limit),
-                value=float(analysis["decision"].recommended_limit_m),
-                step=0.05,
-            )
-            analyst_rationale = st.text_area(
-                "Rationale",
-                placeholder="Required when overriding the system recommendation…",
-            )
-            override_used = (
-                analyst_action != analysis["decision"].action
-                or abs(analyst_limit - analysis["decision"].recommended_limit_m) > 1e-9
-            )
-            if override_used and not analyst_rationale.strip():
-                st.warning("Add a rationale so the override is auditable in the exported memo.")
+        st.subheader("Analyst decision")
+        action_options = [analysis["decision"].action] + [
+            action for action in ["APPROVE", "REDUCE", "REFER", "DECLINE"] if action != analysis["decision"].action
+        ]
+        analyst_action = st.selectbox("Final decision", action_options)
+        analyst_limit = st.number_input(
+            "Final cover (€m)",
+            min_value=0.0,
+            max_value=float(requested_limit),
+            value=float(analysis["decision"].recommended_limit_m),
+            step=0.05,
+        )
+        analyst_rationale = st.text_area(
+            "Reason",
+            placeholder="Explain any change from the suggested decision",
+        )
+        override_used = (
+            analyst_action != analysis["decision"].action
+            or abs(analyst_limit - analysis["decision"].recommended_limit_m) > 1e-9
+        )
+        if override_used and not analyst_rationale.strip():
+            st.warning("Add a reason so the change is recorded in the memo.")
 
         memo = build_committee_memo(
             buyer=buyer,
@@ -503,11 +471,10 @@ def build_fragility_grid(buyer: dict, history: pd.DataFrame, requested_limit: fl
 
 def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, terms_days: int, lgd: float, base: dict, model, portfolio: pd.DataFrame) -> None:
     render_case_header(buyer, terms_days)
-    st.markdown('<div class="section-kicker">Scenario controls</div>', unsafe_allow_html=True)
-    st.subheader("Downside scenario")
-    st.caption("Stress the latest year while retaining the prior year as the trend comparison. All transformations are visible and deterministic.")
+    st.subheader("Stress the latest year")
+    st.caption("The prior year stays unchanged so the trend ratios still have a comparison point.")
     st.markdown(
-        """<div class="plain-answer"><strong>Purpose.</strong> Measure how much protection remains if sales fall, margins contract, customers pay later or borrowing costs rise.</div>""",
+        """<div class="plain-answer"><strong>What this does</strong><br>It shows how much protection remains if sales fall, margins contract, customers pay later or borrowing costs rise.</div>""",
         unsafe_allow_html=True,
     )
 
@@ -525,7 +492,7 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
     revenue_change = controls[0].slider("Revenue change", -40, 0, key="stress_revenue", format="%d%%")
     margin_change = controls[1].slider("EBITDA margin change", -10.0, 0.0, step=0.5, key="stress_margin", format="%.1f pp")
     dso_change = controls[2].slider("Increase in debtor days", 0, 90, step=5, key="stress_dso", format="%d days")
-    rate_change = controls[3].slider("Interest-rate shock", 0, 600, step=50, key="stress_rate", format="%d bps")
+    rate_change = controls[3].slider("Interest rate shock", 0, 600, step=50, key="stress_rate", format="%d bps")
 
     scenario = StressScenario(revenue_change, margin_change, dso_change, rate_change)
     stressed_history = stress_history(history, scenario)
@@ -533,11 +500,11 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
 
     cols = st.columns(5)
     values = [
-        ("Decision", stressed["decision"].action, f"Base: {base['decision'].action}"),
-        ("Rating", stressed["decision"].rating, f"Base: {base['decision'].rating}"),
-        ("Committee PD", f"{stressed['decision'].committee_pd:.2%}", f"Base: {base['decision'].committee_pd:.2%}"),
-        ("Recommended limit", f"€{stressed['decision'].recommended_limit_m:.2f}m", f"Base: €{base['decision'].recommended_limit_m:.2f}m"),
-        ("Operating cash flow", f"€{stressed_history.iloc[-1]['operating_cash_flow']:.2f}m", f"Base: €{history.iloc[-1]['operating_cash_flow']:.2f}m"),
+        ("Decision", stressed["decision"].action, f"Base {base['decision'].action}"),
+        ("Rating", stressed["decision"].rating, f"Base {base['decision'].rating}"),
+        ("Committee PD", f"{stressed['decision'].committee_pd:.2%}", f"Base {base['decision'].committee_pd:.2%}"),
+        ("Recommended limit", f"€{stressed['decision'].recommended_limit_m:.2f}m", f"Base €{base['decision'].recommended_limit_m:.2f}m"),
+        ("Operating cash flow", f"€{stressed_history.iloc[-1]['operating_cash_flow']:.2f}m", f"Base €{history.iloc[-1]['operating_cash_flow']:.2f}m"),
     ]
     for column, item in zip(cols, values):
         with column:
@@ -560,7 +527,7 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
         questions = committee_questions(
             stressed["ratios"], stressed["scorecard"], stressed["decision"], sector_share=sector_share
         )
-        st.markdown('<div class="section-kicker">Stressed committee challenge</div>', unsafe_allow_html=True)
+        st.subheader("Questions after the stress")
         for question in questions:
             st.markdown(f'<div class="question">{question}</div>', unsafe_allow_html=True)
         summary = (
@@ -569,14 +536,13 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
             f"The decision moves from {base['decision'].action} / €{base['decision'].recommended_limit_m:.2f}m "
             f"to {stressed['decision'].action} / €{stressed['decision'].recommended_limit_m:.2f}m."
         )
-        st.markdown(f'<div class="callout"><strong>Scenario result.</strong> {summary}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="callout"><strong>Result</strong><br>{summary}</div>', unsafe_allow_html=True)
 
 
 def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFrame) -> None:
-    st.markdown('<div class="section-kicker">Portfolio context</div>', unsafe_allow_html=True)
-    st.subheader("Incremental portfolio fit")
+    st.subheader("Check the buyer against the portfolio")
     st.markdown(
-        '<div class="plain-answer"><strong>Why the portfolio matters:</strong> Even a reasonable buyer may be unattractive if the insurer already has too much exposure to the same sector, country or large customer. This screen moves from “Is the company safe?” to “Does this risk fit everything we already insure?”</div>',
+        '<div class="plain-answer"><strong>Why this matters</strong><br>A buyer can look acceptable on its own and still be the wrong exposure if the insurer already has too much risk in the same sector, country or large name.</div>',
         unsafe_allow_html=True,
     )
     include = st.toggle("Add the current recommendation to the portfolio", value=True)
@@ -604,7 +570,7 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
         ("Weighted PD", f"{metrics['weighted_pd']:.2%}", "Exposure weighted"),
         ("Expected loss", f"€{metrics['expected_loss_m']:.2f}m", "Sum of PD × LGD × EAD"),
         ("99% loss VaR", f"€{loss_summary['var_99_m']:.2f}m", "Correlated simulation"),
-        ("Top-name share", f"{metrics['top_name_share']:.1%}", "Largest exposure / total"),
+        ("Largest buyer share", f"{metrics['top_name_share']:.1%}", "Largest exposure divided by total exposure"),
         ("Sector HHI", f"{metrics['sector_hhi']:.3f}", "Lower is more diversified"),
     ]
     for column, item in zip(cols, values):
@@ -623,38 +589,34 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
     with right:
         plot(exposure_pareto(current))
 
-    with st.expander("Largest expected loss contributors and simulation assumptions"):
-        st.markdown('<div class="section-kicker">Largest expected-loss contributors</div>', unsafe_allow_html=True)
-        top = current.copy()
-        top["PD"] = top["pd"].map(lambda value: f"{value:.2%}")
-        top["Exposure"] = top["exposure_m"].map(lambda value: f"€{value:.2f}m")
-        top["Expected loss"] = (top["exposure_m"] * top["pd"] * top["lgd"]).map(lambda value: f"€{value * 1000:.0f}k")
-        top = top.sort_values("expected_loss_m", ascending=False).head(10)
-        st.dataframe(top[["buyer", "sector", "country", "PD", "Exposure", "Expected loss"]], hide_index=True, width="stretch", height=386)
-        st.write("10,000 one-year Gaussian simulations with a 12% common macro factor and 10% sector factor.")
-        st.write("Defaults generate exposure × LGD losses; recoveries and correlations are illustrative.")
-        st.write("The simulation is seeded, deterministic and independently testable.")
+    st.subheader("Largest expected loss contributors")
+    top = current.copy()
+    top["PD"] = top["pd"].map(lambda value: f"{value:.2%}")
+    top["Exposure"] = top["exposure_m"].map(lambda value: f"€{value:.2f}m")
+    top["Expected loss"] = (top["exposure_m"] * top["pd"] * top["lgd"]).map(lambda value: f"€{value * 1000:.0f}k")
+    top = top.sort_values("expected_loss_m", ascending=False).head(10)
+    st.dataframe(top[["buyer", "sector", "country", "PD", "Exposure", "Expected loss"]], hide_index=True, width="stretch", height=386)
+    st.caption("The loss chart uses 10,000 seeded simulations with common market and sector factors. Recoveries and correlations are illustrative.")
 
 
 def model_card_page(model) -> None:
-    st.markdown('<div class="section-kicker">Model governance</div>', unsafe_allow_html=True)
-    st.subheader("Validation and model challenge")
+    st.subheader("What the model can and cannot tell us")
     st.markdown(
-        '<div class="plain-answer"><strong>What is a model card?</strong> It is the model\'s fact sheet: what data it used, how it was tested, what its outputs mean and where it must not be trusted. This prevents a polished probability from looking more certain than the evidence allows.</div>',
+        '<div class="plain-answer"><strong>What is shown here</strong><br>The model was trained on synthetic companies and tested on data it did not see during training. The charts show whether it ranks risk sensibly, whether the probabilities are calibrated and which variables carry the most weight.</div>',
         unsafe_allow_html=True,
     )
     st.markdown(
-        '<div class="governance"><strong>Synthetic demonstration.</strong> The model is not calibrated to Nexus or Brown & Brown claims experience and must not be used for live underwriting. Its purpose is to demonstrate validation, explainability and human challenge.</div>',
+        '<div class="governance">This model is not calibrated to Brown & Brown or any insurer claims history. It is here to show how I would validate a model, not to support a live decision.</div>',
         unsafe_allow_html=True,
     )
 
     metrics = model.metrics
     cols = st.columns(5)
     values = [
-        ("Holdout ROC-AUC", f"{metrics['roc_auc']:.3f}", "Ranking discrimination"),
-        ("Brier score", f"{metrics['brier_score']:.4f}", "Probability accuracy · lower is better"),
+        ("Holdout ROC AUC", f"{metrics['roc_auc']:.3f}", "Ranking discrimination"),
+        ("Brier score", f"{metrics['brier_score']:.4f}", "Lower means better probability accuracy"),
         ("Test default rate", f"{metrics['test_default_rate']:.2%}", "Synthetic outcome rate"),
-        ("Training rows", f"{metrics['training_rows']:,.0f}", "Fixed-seed generated firms"),
+        ("Training rows", f"{metrics['training_rows']:,.0f}", "Firms generated with a fixed seed"),
         ("Holdout rows", f"{metrics['test_rows']:,.0f}", "Never used in fitting"),
     ]
     for column, item in zip(cols, values):
@@ -672,26 +634,17 @@ def model_card_page(model) -> None:
     left, middle, right = st.columns(3)
     with left:
         st.markdown("### What it learns")
-        st.write("A scaled logistic relationship between financial ratios, trend signals, sector/country factors and one-year default outcomes.")
+        st.write("A scaled logistic relationship between financial ratios, trend signals, sector and country factors and default outcomes within one year.")
     with middle:
-        st.markdown("### How it is challenged")
+        st.markdown("### How I check it")
         st.write("An independent expert scorecard remains visible. Large PD disagreement forces referral instead of silently averaging away uncertainty.")
     with right:
         st.markdown("### What is missing")
         st.write("Real claims, payment behaviour, external bureau data, industry cycles, management quality, policy wording and production calibration.")
 
-    with st.expander("Reproducibility and validation design"):
-        st.markdown(
-            """
-- Fixed random seed and fully scripted data generation
-- Stratified 75/25 train/holdout split
-- Standardization fitted only on the training data through one pipeline
-- ROC-AUC for ranking and Brier score plus decile chart for probability calibration
-- Observation-level log-odds contributions and global standardized coefficients
-- No opaque LLM output in the numerical decision path
-- Automated tests for accounting identities, stress monotonicity, model reproducibility, limit policy and correlated loss simulation
-"""
-        )
+    st.caption(
+        "The data generator uses a fixed seed. The split is stratified and scaling is fitted only on the training sample. ROC AUC checks ranking. The Brier score and calibration chart check the probabilities. No numerical decision uses an LLM."
+    )
 
 
 def main() -> None:
@@ -704,31 +657,31 @@ def main() -> None:
     analysis = analyze_case(buyer, history, requested_limit, lgd, model, portfolio)
 
     st.markdown(
-        """<div class="hero"><div class="brand-lockup"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>LIMITLAB / TRADE CREDIT</div>
-        <h1>Buyer risk and limit review</h1>
-        <p>Financial evidence, policy score, statistical challenge and portfolio fit in one auditable case file. Fictional data for an interview demonstration.</p></div>""",
+        """<div class="hero"><div class="brand-lockup"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>LIMITLAB</div>
+        <h1>Trade credit review</h1>
+        <p>Pick a buyer, set the requested cover and see what the accounts support. The data is fictional and the final call stays with the analyst.</p></div>""",
         unsafe_allow_html=True,
     )
     view = st.segmented_control(
         "Navigation",
-        options=["Buyer Review", "Downside", "Portfolio", "Model Review", "Guide"],
-        default="Buyer Review",
+        options=["Review", "Stress", "Portfolio", "Model", "About"],
+        default="Review",
         label_visibility="collapsed",
     )
 
-    if view == "Guide":
-        start_here_page(buyer, analysis)
-    elif view == "Downside":
+    if view == "About":
+        about_page(buyer, analysis)
+    elif view == "Stress":
         stress_page(buyer, history, requested_limit, terms_days, lgd, analysis, model, portfolio)
     elif view == "Portfolio":
         portfolio_page(buyer, analysis, lgd, portfolio)
-    elif view == "Model Review":
+    elif view == "Model":
         model_card_page(model)
     else:
         underwrite_page(buyer, history, requested_limit, terms_days, lgd, analysis, portfolio)
 
     st.markdown(
-        '<div class="small-mono" style="margin-top:2.5rem;border-top:1px solid #26313c;padding-top:1rem;">LIMITLAB · FICTIONAL DATA · DECISION SUPPORT, NOT AUTOMATED UNDERWRITING</div>',
+        '<div class="small-mono" style="margin-top:2.5rem;border-top:1px solid #26313c;padding-top:1rem;">Fictional data. Demo only. Analyst review still required.</div>',
         unsafe_allow_html=True,
     )
 
