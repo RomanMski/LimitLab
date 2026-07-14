@@ -8,10 +8,10 @@ def test_all_dashboard_views_render_without_exceptions():
     assert len(app.get("plotly_chart")) == 0
 
     for view, expected_charts in [
-        ("Underwrite", 4),
+        ("Underwrite", 6),
         ("Stress Lab", 3),
-        ("Portfolio", 3),
-        ("Model & Trust", 2),
+        ("Portfolio", 4),
+        ("Model & Trust", 3),
     ]:
         app.segmented_control[0].set_value(view).run(timeout=60)
         assert not app.exception

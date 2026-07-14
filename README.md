@@ -48,14 +48,18 @@ All included companies, exposures and outcomes are fictional. The statistical mo
 ## What the demo does
 
 - Analyses liquidity, leverage, profitability, debt service and cash conversion
+- Indexes revenue, receivables, inventory and operating cash flow to expose growth that is consuming working capital
 - Compares an expert scorecard with an interpretable statistical challenger
 - Sizes a trade-credit limit from financial capacity, PD and concentration haircuts
+- Reconciles every sizing step in an exact insured-limit bridge
 - Calculates expected loss as `PD × LGD × recommended exposure`
 - Applies interactive revenue, margin, debtor-day and interest-rate shocks
 - Draws a two-dimensional fragility map showing where the proposed limit collapses
 - Adds the buyer to a 36-name fictional portfolio
 - Measures sector/country concentration, HHI and largest-name exposure
+- Shows a buyer-level Pareto view of cumulative portfolio concentration
 - Runs a seeded 10,000-path correlated default-loss simulation
+- Compares holdout prediction distributions for defaults and non-defaults
 - Produces evidence-linked committee questions and a downloadable memo
 - Records analyst overrides and their rationale in the exported audit trail
 - Accepts a user-supplied CSV or XLSX financial statement template
@@ -78,7 +82,7 @@ The app opens at `http://localhost:8501`.
 4. Open **Stress Lab** and press **Break this decision**.
 5. Show the rating migration, reduced limit and fragility heatmap.
 6. Open **Portfolio** and explain why a buyer-level decision also depends on concentration.
-7. Finish on **Model Card** and explain why synthetic model evidence is labelled and cannot replace analyst judgment.
+7. Finish on **Model & Trust** and explain why synthetic model evidence is labelled and cannot replace analyst judgment.
 
 The central interview line is:
 

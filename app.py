@@ -10,12 +10,16 @@ import streamlit as st
 
 from limitlab.charts import (
     calibration_chart,
+    cash_conversion_index,
     coefficient_chart,
     contribution_chart,
+    exposure_pareto,
     financial_overview,
     fragility_heatmap,
+    limit_bridge,
     loss_distribution,
     pd_comparison,
+    prediction_distribution,
     portfolio_scatter,
     score_waterfall,
     scorecard_deductions,
@@ -52,7 +56,16 @@ CSS = """
   --blue: #70a5ff;
   --gold: #e6b85c;
 }
-.stApp { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+.stApp {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 82% 2%, rgba(112,165,255,.10), transparent 25rem),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+}
 [data-testid="stSidebar"] { background: #0d141c; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { font-family: 'DM Sans', sans-serif; }
 [data-testid="stHeader"] { background: rgba(10,15,21,.72); }
@@ -60,19 +73,35 @@ CSS = """
 h1,h2,h3 { font-family: 'DM Sans', sans-serif !important; letter-spacing: -0.03em; color: var(--ink) !important; }
 p,li,label { color: #cbd2d9; }
 .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: .5rem; }
-.hero { border-bottom: 1px solid var(--line); padding: .35rem 0 1.25rem 0; margin-bottom: 1rem; }
+.hero { position: relative; overflow: hidden; border: 1px solid var(--line); background: rgba(17,25,34,.86); border-radius: 18px; padding: 1.35rem 1.5rem 1.45rem; margin-bottom: 1.15rem; }
+.hero::after { content: ''; position: absolute; width: 20rem; height: 20rem; right: -8rem; top: -12rem; border: 1px solid rgba(255,138,52,.28); border-radius: 50%; box-shadow: 0 0 70px rgba(255,138,52,.09); }
+.brand-lockup { display: flex; align-items: center; gap: .65rem; font-family: 'IBM Plex Mono', monospace; font-size: .78rem; letter-spacing: .16em; color: #d7dde3; margin-bottom: 1.1rem; }
+.brand-mark { display: grid; grid-template-columns: repeat(2, 7px); gap: 3px; transform: rotate(45deg); }
+.brand-mark i { width: 7px; height: 7px; display: block; background: var(--orange); border-radius: 1px; }
+.brand-mark i:nth-child(2), .brand-mark i:nth-child(3) { background: var(--blue); }
 .hero h1 { font-size: clamp(2.2rem, 4vw, 4.4rem); line-height: .98; margin: 0; }
 .hero h1 span { color: var(--orange); }
 .hero p { max-width: 820px; color: var(--muted); font-size: 1rem; margin: .85rem 0 0 0; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.05rem; }
+.hero-tags span { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: #b7c1cb; border: 1px solid #344250; background: #0d151e; border-radius: 999px; padding: .32rem .58rem; }
 .case-strip { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .8rem 0 1.05rem 0; }
 .case-strip h2 { font-size: 1.25rem; margin: 0 0 .32rem 0; }
 .case-strip p { margin: 0; color: var(--muted); max-width: 790px; }
 .case-meta { font-family: 'IBM Plex Mono', monospace; color: #cbd2d9; font-size: .78rem; white-space: nowrap; padding-top: .2rem; }
-.decision-banner { display: grid; grid-template-columns: minmax(180px,.75fr) 2fr; gap: 1rem; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--orange); background: var(--panel); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .3rem 0 1rem 0; }
+.decision-banner { display: grid; grid-template-columns: minmax(180px,.75fr) 2fr; gap: 1rem; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--orange); background: var(--panel); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .3rem 0 1rem 0; box-shadow: 0 16px 42px rgba(0,0,0,.16); }
+.decision-banner.action-approve { border-left-color: var(--blue); }
+.decision-banner.action-reduce { border-left-color: var(--gold); }
+.decision-banner.action-refer { border-left-color: var(--orange); }
+.decision-banner.action-decline { border-left-color: #d991b6; }
+.decision-banner.action-approve .decision-action { color: var(--blue); }
+.decision-banner.action-reduce .decision-action { color: var(--gold); }
+.decision-banner.action-refer .decision-action { color: var(--orange); }
+.decision-banner.action-decline .decision-action { color: #d991b6; }
 .decision-action { font-family: 'IBM Plex Mono', monospace; font-size: 1.65rem; font-weight: 600; letter-spacing: .04em; color: var(--orange); }
 .decision-copy { color: #d7dde3; }
 .decision-copy b { color: var(--ink); }
-.metric-card { min-height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .95rem 1rem; }
+.metric-card { min-height: 112px; position: relative; overflow: hidden; background: rgba(17,25,34,.92); border: 1px solid var(--line); border-radius: 12px; padding: .95rem 1rem; box-shadow: 0 12px 30px rgba(0,0,0,.10); }
+.metric-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--blue); opacity: .72; }
 .metric-label { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; }
 .metric-value { font-family: 'IBM Plex Mono', monospace; color: var(--ink); font-size: 1.48rem; margin-top: .42rem; }
 .metric-detail { color: var(--muted); font-size: .76rem; margin-top: .32rem; }
@@ -92,7 +121,8 @@ p,li,label { color: #cbd2d9; }
 [data-testid="stMetric"] { background: var(--panel); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 12px; }
 [data-testid="stMetricLabel"] { color: var(--muted); }
 [data-testid="stMetricValue"] { font-family: 'IBM Plex Mono', monospace; }
-[data-testid="stDataFrame"], [data-testid="stPlotlyChart"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stPlotlyChart"] { border-radius: 12px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,.12); }
 div[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input { background: var(--panel) !important; border-color: var(--line) !important; }
 .stButton button, .stDownloadButton button { border-radius: 9px; border-color: #465361; background: var(--panel); color: var(--ink); }
 .stButton button:hover, .stDownloadButton button:hover { border-color: var(--orange); color: var(--orange); }
@@ -253,7 +283,7 @@ def render_case_header(buyer: dict, terms_days: int) -> None:
 def render_decision_summary(analysis: dict) -> None:
     decision = analysis["decision"]
     st.markdown(
-        f"""<div class="decision-banner"><div class="decision-action">{decision.action}</div>
+        f"""<div class="decision-banner action-{decision.action.lower()}"><div class="decision-action">{decision.action}</div>
         <div class="decision-copy"><b>Recommend €{decision.recommended_limit_m:.2f}m</b> of the €{decision.requested_limit_m:.2f}m request.
         The committee blend is {decision.committee_pd:.2%} PD / {decision.rating}; base expected loss is €{decision.expected_loss_m * 1000:.0f}k.</div></div>""",
         unsafe_allow_html=True,
@@ -390,6 +420,12 @@ def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, 
         plot(scorecard_deductions(analysis["scorecard"].components))
     with right:
         plot(contribution_chart(analysis["contributions"]))
+
+    left, right = st.columns(2)
+    with left:
+        plot(cash_conversion_index(history))
+    with right:
+        plot(limit_bridge(analysis["decision"]))
 
     with st.expander("What do the two risk methods mean?"):
         st.write(
@@ -601,6 +637,9 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
     with left:
         plot(loss_distribution(losses, loss_summary["mean_loss_m"], loss_summary["var_99_m"]))
     with right:
+        plot(exposure_pareto(current))
+
+    with st.expander("Largest expected loss contributors and simulation assumptions"):
         st.markdown('<div class="section-kicker">Largest expected-loss contributors</div>', unsafe_allow_html=True)
         top = current.copy()
         top["PD"] = top["pd"].map(lambda value: f"{value:.2%}")
@@ -608,10 +647,9 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
         top["Expected loss"] = (top["exposure_m"] * top["pd"] * top["lgd"]).map(lambda value: f"€{value * 1000:.0f}k")
         top = top.sort_values("expected_loss_m", ascending=False).head(10)
         st.dataframe(top[["buyer", "sector", "country", "PD", "Exposure", "Expected loss"]], hide_index=True, width="stretch", height=386)
-        with st.expander("Simulation assumptions"):
-            st.write("10,000 one-year Gaussian simulations with a 12% common macro factor and 10% sector factor.")
-            st.write("Defaults generate exposure × LGD losses; recoveries and correlations are illustrative.")
-            st.write("The simulation is seeded, deterministic and independently testable.")
+        st.write("10,000 one-year Gaussian simulations with a 12% common macro factor and 10% sector factor.")
+        st.write("Defaults generate exposure × LGD losses; recoveries and correlations are illustrative.")
+        st.write("The simulation is seeded, deterministic and independently testable.")
 
 
 def model_card_page(model) -> None:
@@ -643,7 +681,9 @@ def model_card_page(model) -> None:
     with left:
         plot(calibration_chart(model.calibration))
     with right:
-        plot(coefficient_chart(coefficient_table(model)))
+        plot(prediction_distribution(model.test_predictions))
+
+    plot(coefficient_chart(coefficient_table(model)))
 
     left, middle, right = st.columns(3)
     with left:
@@ -680,9 +720,11 @@ def main() -> None:
     analysis = analyze_case(buyer, history, requested_limit, lgd, model, portfolio)
 
     st.markdown(
-        """<div class="hero"><div class="eyebrow">Trade credit decision simulator · v1.0</div>
+        """<div class="hero"><div class="brand-lockup"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>LIMITLAB</div>
+        <div class="eyebrow">Trade credit decision simulator · v1.0</div>
         <h1>Underwrite. Stress. <span>Defend.</span></h1>
-        <p>LimitLab separates financial evidence, expert policy and statistical challenge—then shows exactly where an insured limit breaks.</p></div>""",
+        <p>LimitLab separates financial evidence, expert policy and statistical challenge—then shows exactly where an insured limit breaks.</p>
+        <div class="hero-tags"><span>Financial analysis</span><span>Explainable ML</span><span>Stress testing</span><span>Portfolio risk</span></div></div>""",
         unsafe_allow_html=True,
     )
     view = st.segmented_control(
