@@ -4,6 +4,17 @@
 
 LimitLab is an interactive trade-credit decision simulator built for a Credit Analyst interview. It turns three years of company financials and a requested insured limit into an auditable recommendation, then lets the reviewer stress the buyer and portfolio until the decision breaks.
 
+## The 30-second explanation
+
+A supplier often delivers goods before the customer pays. Trade-credit insurance protects that supplier if the customer later fails to pay. The insurer's credit analyst therefore has to answer two questions:
+
+1. **How likely is this customer to fail?**
+2. **How much exposure should we safely insure?**
+
+LimitLab demonstrates that workflow with fictional data. It analyses the customer's accounts, compares two independent risk methods, proposes an insured limit and shows what happens under financial stress. It then checks whether adding the customer would create too much concentration in the insurer's entire portfolio.
+
+It is best understood as a **decision-support and interview-demonstration tool**, not an automated approval system.
+
 The project deliberately avoids an opaque “AI says approve” workflow. It keeps three layers separate:
 
 1. **Evidence:** reported financials, ratios, trends and portfolio exposure.
@@ -11,6 +22,28 @@ The project deliberately avoids an opaque “AI says approve” workflow. It kee
 3. **Challenge:** an interpretable logistic model whose disagreements are referred to a human committee.
 
 All included companies, exposures and outcomes are fictional. The statistical model is trained on clearly labelled synthetic firms and is not production calibrated.
+
+## What each screen does
+
+| Screen | Plain-English purpose |
+|---|---|
+| **Start Here** | Explains the trade-credit problem, the four-step workflow, the current example and every important term. |
+| **Underwrite** | Reads the selected buyer's accounts, shows the main financial risks and proposes an insured limit. |
+| **Stress Lab** | Applies a downturn and reveals where the rating or proposed limit stops being defensible. |
+| **Portfolio** | Checks whether the buyer adds too much sector, country or single-name concentration. |
+| **Model & Trust** | Shows how the statistical model was validated, explained and deliberately limited. |
+
+## What the main outputs mean
+
+- **PD — probability of default:** estimated one-year chance that the buyer fails.
+- **LGD — loss given default:** percentage of exposure expected not to be recovered after failure.
+- **Expected loss:** `PD × LGD × exposure`.
+- **Insured limit:** maximum buyer exposure the insurer is willing to cover.
+- **Debtor days / DSO:** how long customers take to pay; a sharp increase can warn of collection problems.
+- **HHI:** concentration score; higher means risk is clustered in fewer sectors or countries.
+- **Loss VaR:** a severe simulated portfolio-loss percentile, used to understand downside beyond the average.
+- **ROC-AUC:** how well the model ranks riskier firms above safer ones.
+- **Brier score:** probability-forecast error; lower is better.
 
 ## What the demo does
 

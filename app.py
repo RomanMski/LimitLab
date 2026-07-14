@@ -80,6 +80,13 @@ p,li,label { color: #cbd2d9; }
 .question { border-left: 2px solid var(--gold); background: var(--panel); padding: .78rem .95rem; margin: .5rem 0; border-radius: 0 8px 8px 0; color: #d7dde3; }
 .callout { border: 1px solid var(--line); background: var(--panel-2); padding: 1rem 1.1rem; border-radius: 12px; color: #d7dde3; }
 .callout strong { color: var(--orange); }
+.plain-answer { border: 1px solid #3c4a58; border-left: 5px solid var(--blue); background: #101923; padding: 1rem 1.15rem; border-radius: 12px; margin: .75rem 0 1rem 0; color: #d7dde3; }
+.plain-answer strong { color: var(--blue); }
+.explain-card { min-height: 185px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.05rem; }
+.explain-number { font-family: 'IBM Plex Mono', monospace; color: var(--orange); font-size: .75rem; letter-spacing: .1em; }
+.explain-card h3 { font-size: 1.05rem; margin: .55rem 0 .5rem 0; }
+.explain-card p { font-size: .88rem; color: var(--muted); margin: 0; }
+.glossary-term { font-family: 'IBM Plex Mono', monospace; color: var(--gold); font-size: .8rem; }
 .governance { border: 1px dashed #536171; background: #0d151e; padding: .85rem 1rem; border-radius: 10px; color: var(--muted); font-size: .84rem; }
 .small-mono { font-family: 'IBM Plex Mono', monospace; color: var(--muted); font-size: .73rem; }
 [data-testid="stMetric"] { background: var(--panel); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 12px; }
@@ -264,9 +271,112 @@ def render_decision_summary(analysis: dict) -> None:
             metric_card(label, value, detail)
 
 
+def decision_in_plain_english(analysis: dict) -> str:
+    decision = analysis["decision"]
+    explanations = {
+        "APPROVE": "The requested amount fits the buyer's financial capacity and the current portfolio risk rules.",
+        "REDUCE": "The buyer may be insurable, but the requested amount is too large for the demonstrated risk and financial capacity.",
+        "REFER": "Do not make an automatic decision. The evidence is mixed or the two risk methods disagree, so a human credit committee should investigate.",
+        "DECLINE": "The demonstrated downside is too severe for a meaningful insured limit under the illustrative policy.",
+    }
+    return (
+        f"<strong>In plain English:</strong> {explanations[decision.action]} "
+        f"The tool proposes €{decision.recommended_limit_m:.2f}m instead of the €{decision.requested_limit_m:.2f}m request."
+    )
+
+
+def start_here_page(buyer: dict, analysis: dict) -> None:
+    st.markdown('<div class="section-kicker">Start here · two-minute explanation</div>', unsafe_allow_html=True)
+    st.header("What problem does LimitLab solve?")
+    st.markdown(
+        """<div class="plain-answer"><strong>The business situation:</strong> A supplier sells goods to another company today but may wait 30–120 days for payment. Trade-credit insurance can protect the supplier if that buyer fails to pay. A credit analyst must decide whether the buyer is safe enough to insure—and, crucially, how much exposure to accept.</div>""",
+        unsafe_allow_html=True,
+    )
+    st.write(
+        "LimitLab is a fictional decision-support prototype for that analyst. It reads company accounts, measures financial risk, proposes an insured limit, then tests whether the decision survives a downturn and still fits the overall insurance portfolio."
+    )
+
+    st.subheader("The decision flow")
+    cards = st.columns(4)
+    content = [
+        ("01 · EVIDENCE", "Read the company", "Turn three years of financial statements into leverage, liquidity, profitability and cash-conversion signals."),
+        ("02 · CHALLENGE", "Compare two views", "An expert scorecard and a transparent statistical model estimate risk independently. Disagreement is shown, not hidden."),
+        ("03 · DECISION", "Size the limit", "Combine financial capacity, default risk, potential recovery and portfolio concentration to propose an insured amount."),
+        ("04 · DOWNSIDE", "Try to break it", "Shock sales, margins, payment delays and interest rates. Then see how the buyer changes the entire portfolio's loss distribution."),
+    ]
+    for column, (number, title, description) in zip(cards, content):
+        with column:
+            st.markdown(
+                f'<div class="explain-card"><div class="explain-number">{number}</div><h3>{title}</h3><p>{description}</p></div>',
+                unsafe_allow_html=True,
+            )
+
+    st.markdown('<div class="section-kicker">Worked example</div>', unsafe_allow_html=True)
+    st.subheader(f"What is the tool saying about {buyer['name']}?")
+    st.markdown(f'<div class="plain-answer">{decision_in_plain_english(analysis)}</div>', unsafe_allow_html=True)
+    cols = st.columns(4)
+    worked_values = [
+        ("Customer request", f"€{analysis['decision'].requested_limit_m:.2f}m", "Amount the supplier wants insured"),
+        ("Tool recommendation", f"€{analysis['decision'].recommended_limit_m:.2f}m", "Illustrative maximum exposure"),
+        ("Default estimate", f"{analysis['decision'].committee_pd:.2%}", "Estimated one-year chance of failure"),
+        ("Expected loss", f"€{analysis['decision'].expected_loss_m * 1000:.0f}k", "Probability × loss severity × exposure"),
+    ]
+    for column, item in zip(cols, worked_values):
+        with column:
+            metric_card(*item)
+
+    left, right = st.columns([1.05, 1.0])
+    with left:
+        st.subheader("What this demonstrates to a recruiter")
+        st.markdown(
+            """
+- **Corporate finance:** reading statements and identifying cash-flow deterioration beneath headline growth
+- **Financial mathematics:** probabilities, expected loss, stress testing, concentration and simulated tail loss
+- **Statistics and ML:** holdout validation, calibration, logistic regression and explainable feature contributions
+- **Programming:** a reproducible Python data pipeline, interactive Streamlit interface and automated tests
+- **Risk judgment:** human overrides, committee referrals and explicit model limitations
+"""
+        )
+    with right:
+        st.subheader("Where to click next")
+        st.markdown(
+            """
+1. **Underwrite** — inspect the company and proposed decision.
+2. **Stress Lab** — press *Break this decision* and watch the limit collapse.
+3. **Portfolio** — see why an acceptable company can still create too much concentration.
+4. **Model & Trust** — inspect how the statistical model was tested and what it cannot claim.
+"""
+        )
+        st.info("Best interview demo: keep the default Nordlicht case. It looks attractive because sales are growing, but cash conversion tells a more cautious story.")
+
+    st.markdown('<div class="section-kicker">Plain-English glossary</div>', unsafe_allow_html=True)
+    st.subheader("The terms used in the app")
+    glossary = [
+        ("PD", "Probability of default: the estimated chance that the buyer fails within one year."),
+        ("LGD", "Loss given default: the percentage of exposure the insurer expects not to recover after a failure."),
+        ("Expected loss", "PD × LGD × exposure. The long-run average loss implied by the assumptions."),
+        ("Insured limit", "The maximum buyer exposure the insurer is willing to cover."),
+        ("Debtor days / DSO", "How long customers take to pay. A sharp increase can signal collection problems."),
+        ("Internal rating", "A compact risk band that translates a probability into labels such as BBB, B or CCC."),
+        ("HHI", "A concentration measure. Higher values mean more portfolio exposure is clustered in fewer sectors or countries."),
+        ("Loss VaR", "A high-percentile simulated loss—not the expected loss, but a severe outcome used to understand tail risk."),
+        ("ROC-AUC", "How well the model ranks safer firms below riskier firms. It does not prove the probabilities are calibrated."),
+        ("Brier score", "The average squared error of probability forecasts. Lower is better."),
+    ]
+    glossary_cols = st.columns(2)
+    for index, (term, explanation) in enumerate(glossary):
+        with glossary_cols[index % 2]:
+            st.markdown(f'<div class="question"><span class="glossary-term">{term}</span><br>{explanation}</div>', unsafe_allow_html=True)
+
+
 def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, terms_days: int, lgd: float, analysis: dict, portfolio: pd.DataFrame) -> None:
     render_case_header(buyer, terms_days)
+    st.markdown(
+        '<div class="plain-answer"><strong>What happens on this screen?</strong> The tool turns financial statements into risk signals, compares two independent risk views and proposes how much trade-credit exposure to insure.</div>',
+        unsafe_allow_html=True,
+    )
     render_decision_summary(analysis)
+    st.markdown(f'<div class="plain-answer">{decision_in_plain_english(analysis)}</div>', unsafe_allow_html=True)
 
     left, right = st.columns([1.35, 1.0])
     with left:
@@ -280,6 +390,14 @@ def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, 
         plot(scorecard_deductions(analysis["scorecard"].components))
     with right:
         plot(contribution_chart(analysis["contributions"]))
+
+    with st.expander("What do the two risk methods mean?"):
+        st.write(
+            "The expert scorecard awards transparent points using familiar financial ratios. The statistical challenger is a logistic regression that learned relationships from synthetic companies. Neither is allowed to hide the other: if their default estimates differ materially, the case is referred to a person."
+        )
+        st.write(
+            "Orange model contributions increase estimated default risk; blue contributions reduce it. These are changes in log-odds, not percentage points."
+        )
 
     left, right = st.columns([1.0, 1.15])
     with left:
@@ -368,6 +486,10 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
     st.markdown('<div class="section-kicker">Scenario controls</div>', unsafe_allow_html=True)
     st.subheader("Try to break the decision")
     st.caption("Stress the latest year while retaining the prior year as the trend comparison. All transformations are visible and deterministic.")
+    st.markdown(
+        """<div class="plain-answer"><strong>Why stress testing?</strong> Credit decisions are about downside, not just today's accounts. These controls ask how much protection remains if sales fall, margins shrink, customers pay later or borrowing costs rise.</div>""",
+        unsafe_allow_html=True,
+    )
 
     for key, default in {"stress_revenue": -10, "stress_margin": -2.0, "stress_dso": 15, "stress_rate": 150}.items():
         st.session_state.setdefault(key, default)
@@ -433,6 +555,10 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
 def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFrame) -> None:
     st.markdown('<div class="section-kicker">Portfolio context</div>', unsafe_allow_html=True)
     st.subheader("A sound buyer can still be the wrong incremental exposure")
+    st.markdown(
+        '<div class="plain-answer"><strong>Why the portfolio matters:</strong> Even a reasonable buyer may be unattractive if the insurer already has too much exposure to the same sector, country or large customer. This screen moves from “Is the company safe?” to “Does this risk fit everything we already insure?”</div>',
+        unsafe_allow_html=True,
+    )
     include = st.toggle("Add the current recommendation to the portfolio", value=True)
     current = portfolio.copy()
     highlighted = None
@@ -491,6 +617,10 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
 def model_card_page(model) -> None:
     st.markdown('<div class="section-kicker">Model governance</div>', unsafe_allow_html=True)
     st.subheader("A challenger you can inspect—not a score you must trust")
+    st.markdown(
+        '<div class="plain-answer"><strong>What is a model card?</strong> It is the model\'s fact sheet: what data it used, how it was tested, what its outputs mean and where it must not be trusted. This prevents a polished probability from looking more certain than the evidence allows.</div>',
+        unsafe_allow_html=True,
+    )
     st.markdown(
         '<div class="governance"><strong>Synthetic demonstration.</strong> The model is not calibrated to Nexus or Brown & Brown claims experience and must not be used for live underwriting. Its purpose is to demonstrate validation, explainability and human challenge.</div>',
         unsafe_allow_html=True,
@@ -557,16 +687,18 @@ def main() -> None:
     )
     view = st.segmented_control(
         "Navigation",
-        options=["Underwrite", "Stress Lab", "Portfolio", "Model Card"],
-        default="Underwrite",
+        options=["Start Here", "Underwrite", "Stress Lab", "Portfolio", "Model & Trust"],
+        default="Start Here",
         label_visibility="collapsed",
     )
 
-    if view == "Stress Lab":
+    if view == "Start Here":
+        start_here_page(buyer, analysis)
+    elif view == "Stress Lab":
         stress_page(buyer, history, requested_limit, terms_days, lgd, analysis, model, portfolio)
     elif view == "Portfolio":
         portfolio_page(buyer, analysis, lgd, portfolio)
-    elif view == "Model Card":
+    elif view == "Model & Trust":
         model_card_page(model)
     else:
         underwrite_page(buyer, history, requested_limit, terms_days, lgd, analysis, portfolio)
