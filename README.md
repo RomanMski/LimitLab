@@ -1,8 +1,10 @@
 # LimitLab
 
-**Underwrite. Stress. Defend.**
+![LimitLab interface preview](assets/limitlab-overview.svg)
 
-LimitLab is an interactive trade-credit decision simulator built for a Credit Analyst interview. It turns three years of company financials and a requested insured limit into an auditable recommendation, then lets the reviewer stress the buyer and portfolio until the decision breaks.
+LimitLab is a trade-credit buyer review built for a Credit Analyst interview. It turns three years of company financials and a requested insured limit into an auditable recommendation, then tests the buyer under stress and inside a fictional insurance portfolio.
+
+[Open the local app](http://localhost:8501) · [View the public repository](https://github.com/RomanMski/LimitLab) · [Deploy on Streamlit Community Cloud](https://share.streamlit.io/)
 
 ## The 30-second explanation
 
@@ -27,11 +29,11 @@ All included companies, exposures and outcomes are fictional. The statistical mo
 
 | Screen | Plain-English purpose |
 |---|---|
-| **Start Here** | Explains the trade-credit problem, the four-step workflow, the current example and every important term. |
-| **Underwrite** | Reads the selected buyer's accounts, shows the main financial risks and proposes an insured limit. |
-| **Stress Lab** | Applies a downturn and reveals where the rating or proposed limit stops being defensible. |
+| **Buyer Review** | Reads the selected buyer's accounts, shows the main financial risks and proposes an insured limit. This is the default view. |
+| **Downside** | Applies a downturn and reveals where the rating or proposed limit stops being defensible. |
 | **Portfolio** | Checks whether the buyer adds too much sector, country or single-name concentration. |
-| **Model & Trust** | Shows how the statistical model was validated, explained and deliberately limited. |
+| **Model Review** | Shows how the statistical model was validated, explained and deliberately limited. |
+| **Guide** | Explains the trade-credit problem, the workflow and every important term. |
 
 ## What the main outputs mean
 
@@ -79,10 +81,10 @@ The app opens at `http://localhost:8501`.
 1. Open **Nordlicht Retail Imports GmbH**.
 2. Point out that revenue grew 21%, while free cash flow remained negative and debtor days increased.
 3. Show the scorecard/model disagreement and the `REFER` recommendation.
-4. Open **Stress Lab** and press **Break this decision**.
+4. Open **Downside** and press **Apply severe case**.
 5. Show the rating migration, reduced limit and fragility heatmap.
 6. Open **Portfolio** and explain why a buyer-level decision also depends on concentration.
-7. Finish on **Model & Trust** and explain why synthetic model evidence is labelled and cannot replace analyst judgment.
+7. Finish on **Model Review** and explain why synthetic model evidence is labelled and cannot replace analyst judgment.
 
 The central interview line is:
 
@@ -131,6 +133,19 @@ The test suite covers:
 - Smoke tests across every interactive application view
 
 The random seeds, synthetic data generator, model pipeline and scenario transformations are version-controlled. No external API or secret is required.
+
+## Publish the browser version
+
+The repository is deployment-ready and needs no secrets. In [Streamlit Community Cloud](https://share.streamlit.io/), create an app with:
+
+```text
+Repository  RomanMski/LimitLab
+Branch      main
+Entry file  app.py
+App URL     limitlab-trade-credit
+```
+
+After deployment, replace the local link near the top of this page with the assigned `streamlit.app` address.
 
 ## Project structure
 

@@ -35,7 +35,7 @@ from limitlab.risk import COUNTRY_RISK, SECTOR_RISK, model_feature_row, run_scor
 
 
 st.set_page_config(
-    page_title="LimitLab — Trade Credit Decision Simulator",
+    page_title="LimitLab — Buyer Risk and Limit Review",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -56,16 +56,7 @@ CSS = """
   --blue: #70a5ff;
   --gold: #e6b85c;
 }
-.stApp {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 82% 2%, rgba(112,165,255,.10), transparent 25rem),
-    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-  background-size: auto, 32px 32px, 32px 32px;
-  color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
-}
+.stApp { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; }
 [data-testid="stSidebar"] { background: #0d141c; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { font-family: 'DM Sans', sans-serif; }
 [data-testid="stHeader"] { background: rgba(10,15,21,.72); }
@@ -73,17 +64,14 @@ CSS = """
 h1,h2,h3 { font-family: 'DM Sans', sans-serif !important; letter-spacing: -0.03em; color: var(--ink) !important; }
 p,li,label { color: #cbd2d9; }
 .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: .5rem; }
-.hero { position: relative; overflow: hidden; border: 1px solid var(--line); background: rgba(17,25,34,.86); border-radius: 18px; padding: 1.35rem 1.5rem 1.45rem; margin-bottom: 1.15rem; }
-.hero::after { content: ''; position: absolute; width: 20rem; height: 20rem; right: -8rem; top: -12rem; border: 1px solid rgba(255,138,52,.28); border-radius: 50%; box-shadow: 0 0 70px rgba(255,138,52,.09); }
-.brand-lockup { display: flex; align-items: center; gap: .65rem; font-family: 'IBM Plex Mono', monospace; font-size: .78rem; letter-spacing: .16em; color: #d7dde3; margin-bottom: 1.1rem; }
+.hero { border-bottom: 1px solid var(--line); padding: .25rem 0 1.1rem; margin-bottom: 1.05rem; }
+.brand-lockup { display: flex; align-items: center; gap: .65rem; font-family: 'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing: .14em; color: #aab5c0; margin-bottom: .8rem; }
 .brand-mark { display: grid; grid-template-columns: repeat(2, 7px); gap: 3px; transform: rotate(45deg); }
 .brand-mark i { width: 7px; height: 7px; display: block; background: var(--orange); border-radius: 1px; }
 .brand-mark i:nth-child(2), .brand-mark i:nth-child(3) { background: var(--blue); }
-.hero h1 { font-size: clamp(2.2rem, 4vw, 4.4rem); line-height: .98; margin: 0; }
+.hero h1 { font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 1.02; margin: 0; }
 .hero h1 span { color: var(--orange); }
-.hero p { max-width: 820px; color: var(--muted); font-size: 1rem; margin: .85rem 0 0 0; }
-.hero-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.05rem; }
-.hero-tags span { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: #b7c1cb; border: 1px solid #344250; background: #0d151e; border-radius: 999px; padding: .32rem .58rem; }
+.hero p { max-width: 840px; color: var(--muted); font-size: .96rem; margin: .7rem 0 0 0; }
 .case-strip { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem 1.3rem; margin: .8rem 0 1.05rem 0; }
 .case-strip h2 { font-size: 1.25rem; margin: 0 0 .32rem 0; }
 .case-strip p { margin: 0; color: var(--muted); max-width: 790px; }
@@ -304,14 +292,14 @@ def render_decision_summary(analysis: dict) -> None:
 def decision_in_plain_english(analysis: dict) -> str:
     decision = analysis["decision"]
     explanations = {
-        "APPROVE": "The requested amount fits the buyer's financial capacity and the current portfolio risk rules.",
-        "REDUCE": "The buyer may be insurable, but the requested amount is too large for the demonstrated risk and financial capacity.",
-        "REFER": "Do not make an automatic decision. The evidence is mixed or the two risk methods disagree, so a human credit committee should investigate.",
-        "DECLINE": "The demonstrated downside is too severe for a meaningful insured limit under the illustrative policy.",
+        "APPROVE": "The requested amount fits the buyer's financial capacity and the current portfolio rules.",
+        "REDUCE": "The buyer remains insurable, but the requested amount exceeds the supported risk capacity.",
+        "REFER": "Hold the automatic decision. The expert score and statistical challenger disagree enough to require manual review.",
+        "DECLINE": "The current evidence does not support a meaningful insured limit under the illustrative policy.",
     }
     return (
-        f"<strong>In plain English:</strong> {explanations[decision.action]} "
-        f"The tool proposes €{decision.recommended_limit_m:.2f}m instead of the €{decision.requested_limit_m:.2f}m request."
+        f"<strong>Analyst read.</strong> {explanations[decision.action]} "
+        f"System limit €{decision.recommended_limit_m:.2f}m against a €{decision.requested_limit_m:.2f}m request."
     )
 
 
@@ -371,10 +359,10 @@ def start_here_page(buyer: dict, analysis: dict) -> None:
         st.subheader("Where to click next")
         st.markdown(
             """
-1. **Underwrite** — inspect the company and proposed decision.
-2. **Stress Lab** — press *Break this decision* and watch the limit collapse.
+1. **Buyer Review** — inspect the company and proposed decision.
+2. **Downside** — apply the severe case and watch the limit change.
 3. **Portfolio** — see why an acceptable company can still create too much concentration.
-4. **Model & Trust** — inspect how the statistical model was tested and what it cannot claim.
+4. **Model Review** — inspect how the statistical model was tested and what it cannot claim.
 """
         )
         st.info("Best interview demo: keep the default Nordlicht case. It looks attractive because sales are growing, but cash conversion tells a more cautious story.")
@@ -401,10 +389,6 @@ def start_here_page(buyer: dict, analysis: dict) -> None:
 
 def underwrite_page(buyer: dict, history: pd.DataFrame, requested_limit: float, terms_days: int, lgd: float, analysis: dict, portfolio: pd.DataFrame) -> None:
     render_case_header(buyer, terms_days)
-    st.markdown(
-        '<div class="plain-answer"><strong>What happens on this screen?</strong> The tool turns financial statements into risk signals, compares two independent risk views and proposes how much trade-credit exposure to insure.</div>',
-        unsafe_allow_html=True,
-    )
     render_decision_summary(analysis)
     st.markdown(f'<div class="plain-answer">{decision_in_plain_english(analysis)}</div>', unsafe_allow_html=True)
 
@@ -520,20 +504,20 @@ def build_fragility_grid(buyer: dict, history: pd.DataFrame, requested_limit: fl
 def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, terms_days: int, lgd: float, base: dict, model, portfolio: pd.DataFrame) -> None:
     render_case_header(buyer, terms_days)
     st.markdown('<div class="section-kicker">Scenario controls</div>', unsafe_allow_html=True)
-    st.subheader("Try to break the decision")
+    st.subheader("Downside scenario")
     st.caption("Stress the latest year while retaining the prior year as the trend comparison. All transformations are visible and deterministic.")
     st.markdown(
-        """<div class="plain-answer"><strong>Why stress testing?</strong> Credit decisions are about downside, not just today's accounts. These controls ask how much protection remains if sales fall, margins shrink, customers pay later or borrowing costs rise.</div>""",
+        """<div class="plain-answer"><strong>Purpose.</strong> Measure how much protection remains if sales fall, margins contract, customers pay later or borrowing costs rise.</div>""",
         unsafe_allow_html=True,
     )
 
     for key, default in {"stress_revenue": -10, "stress_margin": -2.0, "stress_dso": 15, "stress_rate": 150}.items():
         st.session_state.setdefault(key, default)
     c1, c2, spacer = st.columns([1, 1, 3])
-    if c1.button("Break this decision", width="stretch"):
+    if c1.button("Apply severe case", width="stretch"):
         st.session_state.update(stress_revenue=-25, stress_margin=-5.0, stress_dso=45, stress_rate=400)
         st.rerun()
-    if c2.button("Reset scenario", width="stretch"):
+    if c2.button("Clear shocks", width="stretch"):
         st.session_state.update(stress_revenue=0, stress_margin=0.0, stress_dso=0, stress_rate=0)
         st.rerun()
 
@@ -590,7 +574,7 @@ def stress_page(buyer: dict, history: pd.DataFrame, requested_limit: float, term
 
 def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFrame) -> None:
     st.markdown('<div class="section-kicker">Portfolio context</div>', unsafe_allow_html=True)
-    st.subheader("A sound buyer can still be the wrong incremental exposure")
+    st.subheader("Incremental portfolio fit")
     st.markdown(
         '<div class="plain-answer"><strong>Why the portfolio matters:</strong> Even a reasonable buyer may be unattractive if the insurer already has too much exposure to the same sector, country or large customer. This screen moves from “Is the company safe?” to “Does this risk fit everything we already insure?”</div>',
         unsafe_allow_html=True,
@@ -654,7 +638,7 @@ def portfolio_page(buyer: dict, analysis: dict, lgd: float, portfolio: pd.DataFr
 
 def model_card_page(model) -> None:
     st.markdown('<div class="section-kicker">Model governance</div>', unsafe_allow_html=True)
-    st.subheader("A challenger you can inspect—not a score you must trust")
+    st.subheader("Validation and model challenge")
     st.markdown(
         '<div class="plain-answer"><strong>What is a model card?</strong> It is the model\'s fact sheet: what data it used, how it was tested, what its outputs mean and where it must not be trusted. This prevents a polished probability from looking more certain than the evidence allows.</div>',
         unsafe_allow_html=True,
@@ -720,27 +704,25 @@ def main() -> None:
     analysis = analyze_case(buyer, history, requested_limit, lgd, model, portfolio)
 
     st.markdown(
-        """<div class="hero"><div class="brand-lockup"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>LIMITLAB</div>
-        <div class="eyebrow">Trade credit decision simulator · v1.0</div>
-        <h1>Underwrite. Stress. <span>Defend.</span></h1>
-        <p>LimitLab separates financial evidence, expert policy and statistical challenge—then shows exactly where an insured limit breaks.</p>
-        <div class="hero-tags"><span>Financial analysis</span><span>Explainable ML</span><span>Stress testing</span><span>Portfolio risk</span></div></div>""",
+        """<div class="hero"><div class="brand-lockup"><span class="brand-mark"><i></i><i></i><i></i><i></i></span>LIMITLAB / TRADE CREDIT</div>
+        <h1>Buyer risk and limit review</h1>
+        <p>Financial evidence, policy score, statistical challenge and portfolio fit in one auditable case file. Fictional data for an interview demonstration.</p></div>""",
         unsafe_allow_html=True,
     )
     view = st.segmented_control(
         "Navigation",
-        options=["Start Here", "Underwrite", "Stress Lab", "Portfolio", "Model & Trust"],
-        default="Start Here",
+        options=["Buyer Review", "Downside", "Portfolio", "Model Review", "Guide"],
+        default="Buyer Review",
         label_visibility="collapsed",
     )
 
-    if view == "Start Here":
+    if view == "Guide":
         start_here_page(buyer, analysis)
-    elif view == "Stress Lab":
+    elif view == "Downside":
         stress_page(buyer, history, requested_limit, terms_days, lgd, analysis, model, portfolio)
     elif view == "Portfolio":
         portfolio_page(buyer, analysis, lgd, portfolio)
-    elif view == "Model & Trust":
+    elif view == "Model Review":
         model_card_page(model)
     else:
         underwrite_page(buyer, history, requested_limit, terms_days, lgd, analysis, portfolio)
