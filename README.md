@@ -4,7 +4,7 @@
 
 I built LimitLab as a small trade credit case review for a Credit Analyst interview. I did not want a generic model that prints approve or decline. I wanted something I could use to talk through the accounts, explain where I was unsure, size a limit and show what would make me change my mind.
 
-You can [open the local app](http://localhost:8501), read the [methodology](METHODOLOGY.md) or view the [public repository](https://github.com/RomanMski/LimitLab).
+You can read the [methodology](METHODOLOGY.md) or run the app locally with the steps below.
 
 ## What happens in the app
 
