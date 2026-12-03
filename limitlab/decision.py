@@ -27,7 +27,7 @@ class CreditDecision:
 
 
 def blend_probabilities(expert_pd: float, model_pd: float) -> float:
-    """Combine independent views without hiding either input."""
+    """Combine the two estimates without hiding either input."""
 
     return float(np.clip(0.55 * expert_pd + 0.45 * model_pd, 0.001, 0.60))
 

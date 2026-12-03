@@ -18,6 +18,8 @@ All statement values are annual EUR millions. The app needs at least two years s
 | Debtor days | Receivables divided by revenue, multiplied by 365 |
 | Free cash flow margin | Operating cash flow less capital expenditure, divided by revenue |
 
+If EBITDA is zero or negative, net debt to EBITDA is set to 10x for a buyer with net debt and to zero for a buyer with net cash. A buyer without debt gets full cash flow cover if operating cash flow is positive and none if it is negative. The logistic model scores a ratio outside the range of its training data at the edge of that range.
+
 Altman Z double prime is shown as a reference. It does not drive the suggested limit.
 
 ```text
@@ -53,13 +55,15 @@ Scorecard PD = logistic(2.70 − 0.10 × score)
 
 ## Logistic model
 
-The second risk estimate comes from a standardized logistic regression. It is trained on 8,000 synthetic firms generated with a fixed seed. The generator creates related values for leverage, cover, liquidity, profitability, cash flow and growth. Defaults are then drawn from the probability implied by those values.
+The second risk estimate comes from a standardized logistic regression. It is trained on 6,000 of 8,000 synthetic firms and tested on the other 2,000. The firms are generated with a fixed seed. The generator creates related values for leverage, cover, liquidity, profitability, cash flow and growth. Defaults are then drawn from the probability implied by those values.
 
 The data is split into a 75 percent training sample and a 25 percent holdout sample. Scaling and fitting happen inside one pipeline using only the training sample. ROC AUC checks the ranking. The Brier score and the calibration chart check the probabilities. The coefficient chart shows the overall direction of each input. The contribution chart shows how the selected company moves away from the model intercept.
 
 ```text
 company contribution = standardized value × logistic coefficient
 ```
+
+I wrote the formula that generates the defaults myself, and the logistic model has the same form as that formula. The model reaches an AUC of 0.895 on the holdout sample and the generating formula itself reaches 0.899. So the test shows that the fit recovers my formula. It does not show how the model would rank real companies.
 
 Adding the intercept and every company contribution gives the displayed model probability.
 
@@ -123,4 +127,4 @@ A buyer defaults when its simulated credit variable falls below the threshold im
 
 ## Boundary
 
-No generative model sits inside the rating, limit or loss calculations. The questions and memo are fixed transformations of the calculated evidence. Real underwriting would still require verified information and human authority.
+The questions and memo are fixed transformations of the calculated evidence. Real underwriting would still require verified information and human authority.

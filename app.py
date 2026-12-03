@@ -302,7 +302,7 @@ def analyst_read(analysis: dict) -> str:
 def about_page(buyer: dict, analysis: dict) -> None:
     st.header("Why I built this")
     st.write(
-        "I wanted a project I could actually discuss in a credit interview. A supplier may wait months to be paid, so the job is not only to estimate whether a buyer might fail. It is also to decide how much exposure makes sense and what would make that view change."
+        "I wanted a project that takes one credit decision from the accounts to the limit. A supplier may wait months to be paid, so the job is not only to estimate whether a buyer might fail. It is also to decide how much exposure makes sense and what would make that view change."
     )
     st.write(
         "The app reads a small set of company accounts, compares a simple scorecard with a logistic model, sizes a limit, applies a downside case and checks the result against a fictional portfolio. The final decision stays with the analyst."
@@ -336,7 +336,7 @@ def about_page(buyer: dict, analysis: dict) -> None:
         with column:
             metric_card(*item)
 
-    st.subheader("How I would show it in the interview")
+    st.subheader("How I would walk through it")
     st.write(
         "I would keep Nordlicht selected. Revenue grows from €54m to €81m, but operating cash flow falls from €4m to €0.4m while receivables and inventory climb. That gives me a concrete reason to question the headline growth. I would then open Stress, apply the severe case, and finish with Portfolio and Model."
     )
@@ -637,7 +637,7 @@ def model_card_page(model) -> None:
         st.write("A scaled logistic relationship between financial ratios, trend signals, sector and country factors and default outcomes within one year.")
     with middle:
         st.markdown("### How I check it")
-        st.write("An independent expert scorecard remains visible. Large PD disagreement forces referral instead of silently averaging away uncertainty.")
+        st.write("The scorecard stays visible next to the model. If the two default estimates are far apart, the case is referred.")
     with right:
         st.markdown("### What is missing")
         st.write("Real claims, payment behaviour, external bureau data, industry cycles, management quality, policy wording and production calibration.")

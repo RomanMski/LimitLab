@@ -2,7 +2,7 @@
 
 ![LimitLab interface preview](assets/limitlab-overview.svg)
 
-I built LimitLab as a small trade credit case review for a Credit Analyst interview. I did not want a generic model that prints approve or decline. I wanted something I could use to talk through the accounts, explain where I was unsure, size a limit and show what would make me change my mind.
+LimitLab is a small trade credit case review. I did not want a generic model that prints approve or decline. I wanted something I could use to talk through the accounts, explain where I was unsure, size a limit and show what would make me change my mind.
 
 You can read the [methodology](METHODOLOGY.md) or run the app locally with the steps below.
 
@@ -16,13 +16,13 @@ Stress changes the latest year for sales, margin, debtor days and interest costs
 
 ## The Nordlicht example
 
-Nordlicht is the case I would use in the interview. Revenue grows from €54m to €81m, which looks good at first. Over the same period receivables rise from €8m to €18m, inventory rises from €9m to €21m and operating cash flow falls from €4m to €0.4m. The expert scorecard reacts more strongly than the logistic model, so the app refers the case for manual review and cuts the requested cover.
+Nordlicht is the example I would start with. Revenue grows from €54m to €81m, which looks good at first. Over the same period receivables rise from €8m to €18m, inventory rises from €9m to €21m and operating cash flow falls from €4m to €0.4m. The expert scorecard reacts more strongly than the logistic model, so the app refers the case for manual review and cuts the requested cover.
 
-That gives me a useful discussion rather than a perfect answer. I can explain why fast growth may still create credit risk, why two methods disagree and why the final amount of cover also depends on the existing portfolio.
+The case shows why fast growth may still create credit risk, why the two methods disagree and why the final amount of cover also depends on the existing portfolio.
 
 ## The model
 
-The model is a standardized logistic regression trained on 8,000 synthetic firms. It uses a fixed seed and a stratified train and holdout split. ROC AUC checks whether it ranks risk sensibly. The Brier score and calibration chart check the probabilities. The app also shows the coefficients and the contribution made by each input for the selected buyer.
+The model is a standardized logistic regression trained on 6,000 of 8,000 synthetic firms and tested on the other 2,000. It uses a fixed seed and a stratified train and holdout split. ROC AUC checks whether it ranks risk sensibly. The Brier score and calibration chart check the probabilities. The app also shows the coefficients and the contribution made by each input for the selected buyer.
 
 The model is deliberately limited. It has no real insurer claims, payment history, bureau data or management assessment. It is a transparent second opinion, not a production rating engine.
 
