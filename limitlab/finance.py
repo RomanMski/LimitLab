@@ -32,20 +32,29 @@ FULL_DEBT_COVER = 1.0
 
 
 def net_debt_to_ebitda(net_debt: float, ebitda: float) -> float:
-    """Net debt / EBITDA, capped when there are no earnings to divide by."""
+    """Net debt / EBITDA.
+
+    With zero or negative EBITDA the quotient has no meaning. A buyer with net debt is then
+    set to 10x and a buyer with net cash to zero.
+    """
 
     if np.isfinite(ebitda) and ebitda > 1e-9:
         return safe_div(net_debt, ebitda, fallback=LEVERAGE_CAP)
-    # With zero or negative EBITDA the quotient turns negative and would score as low leverage.
     return 0.0 if net_debt <= 0 else LEVERAGE_CAP
 
 
 def cash_flow_to_debt(operating_cash_flow: float, total_debt: float) -> float:
-    """Operating cash flow / debt. Without debt, positive cash flow counts as full cover."""
+    """Operating cash flow / debt.
+
+    A buyer without debt is set to where the ratio goes as debt gets small: full cover
+    with positive cash flow, the opposite with negative cash flow.
+    """
 
     if np.isfinite(total_debt) and total_debt > 1e-9:
         return safe_div(operating_cash_flow, total_debt)
-    return FULL_DEBT_COVER if operating_cash_flow > 0 else 0.0
+    if operating_cash_flow > 0:
+        return FULL_DEBT_COVER
+    return -FULL_DEBT_COVER if operating_cash_flow < 0 else 0.0
 
 
 def compute_ratios(history: pd.DataFrame) -> dict[str, float]:

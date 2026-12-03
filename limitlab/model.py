@@ -55,20 +55,42 @@ class ChallengerModel:
     test_predictions: pd.DataFrame
 
 
+# Range of each ratio in the synthetic training data. A buyer outside a range is scored at its
+# edge, because the model has seen nothing beyond it.
+TRAINING_RANGE = {
+    "equity_ratio": (0.01, 0.68),
+    "net_debt_ebitda": (-0.5, 9.5),
+    "interest_coverage": (-2.0, 20.0),
+    "current_ratio": (0.35, 3.8),
+    "ocf_to_debt": (-0.45, 0.85),
+    "ebitda_margin": (-0.10, 0.35),
+    "revenue_growth": (-0.55, 0.80),
+    "dso_change": (-50.0, 85.0),
+    "fcf_margin": (-0.32, 0.30),
+}
+
+
+def _model_inputs(feature_row: dict[str, float]) -> pd.DataFrame:
+    row = {feature: float(feature_row[feature]) for feature in FEATURE_NAMES}
+    for feature, (low, high) in TRAINING_RANGE.items():
+        row[feature] = float(np.clip(row[feature], low, high))
+    return pd.DataFrame([row])
+
+
 def generate_synthetic_training_data(n: int = 8_000, seed: int = 20260714) -> pd.DataFrame:
     """Generate plausible ratio relationships and stochastic annual defaults."""
 
     rng = np.random.default_rng(seed)
     health = rng.normal(0.0, 1.0, n)
-    equity_ratio = np.clip(0.25 + 0.09 * health + rng.normal(0, 0.055, n), 0.01, 0.68)
-    net_debt_ebitda = np.clip(3.0 - 1.15 * health + rng.normal(0, 0.95, n), -0.5, 9.5)
-    interest_coverage = np.clip(3.2 + 2.1 * health + rng.normal(0, 1.6, n), -2.0, 20.0)
-    current_ratio = np.clip(1.22 + 0.33 * health + rng.normal(0, 0.27, n), 0.35, 3.8)
-    ocf_to_debt = np.clip(0.14 + 0.11 * health + rng.normal(0, 0.09, n), -0.45, 0.85)
-    ebitda_margin = np.clip(0.09 + 0.035 * health + rng.normal(0, 0.045, n), -0.10, 0.35)
-    revenue_growth = np.clip(0.05 + 0.025 * health + rng.normal(0, 0.16, n), -0.55, 0.80)
-    dso_change = np.clip(-2.0 * health + rng.normal(0, 15.0, n), -50.0, 85.0)
-    fcf_margin = np.clip(0.025 + 0.045 * health + rng.normal(0, 0.055, n), -0.32, 0.30)
+    equity_ratio = np.clip(0.25 + 0.09 * health + rng.normal(0, 0.055, n), *TRAINING_RANGE["equity_ratio"])
+    net_debt_ebitda = np.clip(3.0 - 1.15 * health + rng.normal(0, 0.95, n), *TRAINING_RANGE["net_debt_ebitda"])
+    interest_coverage = np.clip(3.2 + 2.1 * health + rng.normal(0, 1.6, n), *TRAINING_RANGE["interest_coverage"])
+    current_ratio = np.clip(1.22 + 0.33 * health + rng.normal(0, 0.27, n), *TRAINING_RANGE["current_ratio"])
+    ocf_to_debt = np.clip(0.14 + 0.11 * health + rng.normal(0, 0.09, n), *TRAINING_RANGE["ocf_to_debt"])
+    ebitda_margin = np.clip(0.09 + 0.035 * health + rng.normal(0, 0.045, n), *TRAINING_RANGE["ebitda_margin"])
+    revenue_growth = np.clip(0.05 + 0.025 * health + rng.normal(0, 0.16, n), *TRAINING_RANGE["revenue_growth"])
+    dso_change = np.clip(-2.0 * health + rng.normal(0, 15.0, n), *TRAINING_RANGE["dso_change"])
+    fcf_margin = np.clip(0.025 + 0.045 * health + rng.normal(0, 0.055, n), *TRAINING_RANGE["fcf_margin"])
     sector_risk = rng.choice([0.00, 0.05, 0.10, 0.20, 0.25, 0.35, 0.55], n, p=[0.17, 0.09, 0.20, 0.14, 0.15, 0.13, 0.12])
     country_risk = rng.choice([0.00, 0.02, 0.05, 0.08, 0.12, 0.15, 0.18], n, p=[0.30, 0.11, 0.14, 0.10, 0.14, 0.12, 0.09])
     negative_ocf = (ocf_to_debt < 0).astype(float)
@@ -147,14 +169,14 @@ def train_challenger_model(seed: int = 20260714) -> ChallengerModel:
 def predict_pd(model: ChallengerModel, feature_row: dict[str, float]) -> float:
     """Return the model probability of default within one year."""
 
-    frame = pd.DataFrame([{feature: feature_row[feature] for feature in FEATURE_NAMES}])
+    frame = _model_inputs(feature_row)
     return float(model.pipeline.predict_proba(frame)[0, 1])
 
 
 def feature_contributions(model: ChallengerModel, feature_row: dict[str, float]) -> pd.DataFrame:
     """Calculate standardized log odds contributions for one observation."""
 
-    frame = pd.DataFrame([{feature: feature_row[feature] for feature in FEATURE_NAMES}])
+    frame = _model_inputs(feature_row)
     scaled = model.pipeline.named_steps["scale"].transform(frame)[0]
     coefficients = model.pipeline.named_steps["model"].coef_[0]
     contributions = scaled * coefficients

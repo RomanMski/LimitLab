@@ -55,3 +55,12 @@ def test_debt_free_buyer_with_positive_cash_flow_gets_full_cover_points():
     assert history.loc[last, "operating_cash_flow"] > 0
     components = run_scorecard(ratios).components.set_index("feature")
     assert components.loc["ocf_to_debt", "points"] == components.loc["ocf_to_debt", "max_points"]
+
+
+def test_debt_free_buyer_with_negative_cash_flow_gets_no_cover_points():
+    history = get_buyer_cases()["HanseMach Components GmbH"]["financials"].copy()
+    last = history.index[-1]
+    history.loc[last, "total_debt"] = 0.0
+    history.loc[last, "operating_cash_flow"] = -abs(history.loc[last, "operating_cash_flow"])
+    components = run_scorecard(compute_ratios(history)).components.set_index("feature")
+    assert components.loc["ocf_to_debt", "points"] == 0.0

@@ -38,3 +38,12 @@ def test_severe_stress_increases_challenger_pd():
     stressed_history = stress_history(buyer["financials"], StressScenario(-25, -5, 45, 400))
     stressed_row = model_feature_row(compute_ratios(stressed_history), buyer["sector"], buyer["country"])
     assert predict_pd(model, stressed_row) > predict_pd(model, base_row)
+
+
+def test_ratios_beyond_the_training_range_are_scored_at_its_edge():
+    model = train_challenger_model()
+    buyer = get_buyer_cases()["HanseMach Components GmbH"]
+    row = model_feature_row(compute_ratios(buyer["financials"]), buyer["sector"], buyer["country"])
+    at_edge = {**row, "net_debt_ebitda": 9.5, "ocf_to_debt": -0.45}
+    far_out = {**row, "net_debt_ebitda": 119.0, "ocf_to_debt": -300.0}
+    assert predict_pd(model, far_out) == predict_pd(model, at_edge)
