@@ -1,8 +1,12 @@
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 def test_stress_buttons_change_and_clear_the_scenario():
-    app = AppTest.from_file("app.py", default_timeout=60).run()
+    app = AppTest.from_file(APP, default_timeout=60).run()
     app.segmented_control[0].set_value("Stress").run(timeout=60)
 
     app.button[0].click().run(timeout=60)
@@ -15,7 +19,7 @@ def test_stress_buttons_change_and_clear_the_scenario():
 
 
 def test_buyer_selection_and_portfolio_switch_rerun_cleanly():
-    app = AppTest.from_file("app.py", default_timeout=60).run()
+    app = AppTest.from_file(APP, default_timeout=60).run()
     app.selectbox[1].set_value("BalticBuild Projects sp. z o.o.").run(timeout=60)
     assert not app.exception
 

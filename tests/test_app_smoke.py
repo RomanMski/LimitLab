@@ -1,8 +1,12 @@
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
 def test_all_dashboard_views_render_without_exceptions():
-    app = AppTest.from_file("app.py", default_timeout=60).run()
+    app = AppTest.from_file(APP, default_timeout=60).run()
     assert not app.exception
     assert app.segmented_control[0].value == "Review"
     assert len(app.get("plotly_chart")) == 6

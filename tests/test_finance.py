@@ -34,3 +34,24 @@ def test_more_severe_stress_does_not_improve_expert_score():
     mild = stress_history(history, StressScenario(-5, -1, 10, 100))
     severe = stress_history(history, StressScenario(-25, -5, 45, 400))
     assert run_scorecard(compute_ratios(severe)).score <= run_scorecard(compute_ratios(mild)).score
+
+
+def test_loss_making_buyer_with_debt_gets_no_leverage_points():
+    history = get_buyer_cases()["HanseMach Components GmbH"]["financials"].copy()
+    last = history.index[-1]
+    history.loc[last, "ebitda"] = -abs(history.loc[last, "ebitda"])
+    ratios = compute_ratios(history)
+    assert history.loc[last, "total_debt"] > history.loc[last, "cash"]
+    assert ratios["net_debt_ebitda"] == 10.0
+    components = run_scorecard(ratios).components.set_index("feature")
+    assert components.loc["net_debt_ebitda", "points"] == 0.0
+
+
+def test_debt_free_buyer_with_positive_cash_flow_gets_full_cover_points():
+    history = get_buyer_cases()["HanseMach Components GmbH"]["financials"].copy()
+    last = history.index[-1]
+    history.loc[last, "total_debt"] = 0.0
+    ratios = compute_ratios(history)
+    assert history.loc[last, "operating_cash_flow"] > 0
+    components = run_scorecard(ratios).components.set_index("feature")
+    assert components.loc["ocf_to_debt", "points"] == components.loc["ocf_to_debt", "max_points"]

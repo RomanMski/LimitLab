@@ -143,6 +143,6 @@ def model_feature_row(ratios: dict[str, float], sector: str, country: str) -> di
         "fcf_margin": ratios["fcf_margin"],
         "sector_risk": SECTOR_RISK.get(sector, 0.25),
         "country_risk": COUNTRY_RISK.get(country, 0.12),
-        "negative_ocf": float(ratios["ocf_to_debt"] < 0),
+        "negative_ocf": float(ratios["ocf_margin"] < 0),
         "high_growth": float(ratios["revenue_growth"] > 0.30),
     }

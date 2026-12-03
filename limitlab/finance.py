@@ -27,6 +27,27 @@ def safe_div(numerator: float, denominator: float, fallback: float = 0.0) -> flo
     return float(value) if np.isfinite(value) else fallback
 
 
+LEVERAGE_CAP = 10.0
+FULL_DEBT_COVER = 1.0
+
+
+def net_debt_to_ebitda(net_debt: float, ebitda: float) -> float:
+    """Net debt / EBITDA, capped when there are no earnings to divide by."""
+
+    if np.isfinite(ebitda) and ebitda > 1e-9:
+        return safe_div(net_debt, ebitda, fallback=LEVERAGE_CAP)
+    # With zero or negative EBITDA the quotient turns negative and would score as low leverage.
+    return 0.0 if net_debt <= 0 else LEVERAGE_CAP
+
+
+def cash_flow_to_debt(operating_cash_flow: float, total_debt: float) -> float:
+    """Operating cash flow / debt. Without debt, positive cash flow counts as full cover."""
+
+    if np.isfinite(total_debt) and total_debt > 1e-9:
+        return safe_div(operating_cash_flow, total_debt)
+    return FULL_DEBT_COVER if operating_cash_flow > 0 else 0.0
+
+
 def compute_ratios(history: pd.DataFrame) -> dict[str, float]:
     """Calculate credit ratios from at least two years of financial statements."""
 
@@ -44,10 +65,10 @@ def compute_ratios(history: pd.DataFrame) -> dict[str, float]:
 
     ratios = {
         "equity_ratio": safe_div(latest["equity"], latest["total_assets"]),
-        "net_debt_ebitda": safe_div(net_debt, latest["ebitda"], fallback=10.0),
+        "net_debt_ebitda": net_debt_to_ebitda(net_debt, latest["ebitda"]),
         "interest_coverage": safe_div(latest["ebit"], latest["interest_expense"], fallback=10.0),
         "current_ratio": safe_div(latest["current_assets"], latest["current_liabilities"]),
-        "ocf_to_debt": safe_div(latest["operating_cash_flow"], latest["total_debt"]),
+        "ocf_to_debt": cash_flow_to_debt(latest["operating_cash_flow"], latest["total_debt"]),
         "ebitda_margin": safe_div(latest["ebitda"], latest["revenue"]),
         "revenue_growth": safe_div(latest["revenue"], previous["revenue"], fallback=1.0) - 1.0,
         "ebitda_growth": safe_div(latest["ebitda"], previous["ebitda"], fallback=1.0) - 1.0,

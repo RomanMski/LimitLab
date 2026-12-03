@@ -29,7 +29,8 @@ The model is deliberately limited. It has no real insurer claims, payment histor
 ## Run it
 
 ```powershell
-cd D:\codex\limitlab_trade_credit
+git clone https://github.com/RomanMski/LimitLab.git
+cd LimitLab
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
@@ -59,10 +60,6 @@ limitlab/memo.py        Review questions and memo export
 limitlab/charts.py      Plotly charts
 tests                   Automated checks
 ```
-
-## Put it online
-
-The repository is ready for Streamlit Community Cloud and does not need secrets. The repository is `RomanMski/LimitLab`, the branch is `main` and the entry file is `app.py`. Streamlit requires the repository owner to connect GitHub once before it can create the public browser address.
 
 ## What this is not
 
